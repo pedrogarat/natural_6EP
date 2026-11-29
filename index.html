@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aventura de la Nutrición – Juego Científico</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Lienzo de confeti para celebraciones -->
+  <canvas id="confetti-canvas"></canvas>
+  <!-- Contenedor de puntos flotantes (+120 pts) -->
+  <div id="floating-layer" aria-hidden="true"></div>
+
+  <!-- Barra superior -->
+  <header class="topbar" id="topbar" hidden>
+    <div class="brand" id="btn-home-brand" role="button" tabindex="0">
+      <div class="brand-icon" id="brand-icon"></div>
+      <div>
+        <div class="brand-title">Aventura de la Nutrición</div>
+        <div class="brand-sub">5 Niveles · Ciencias Naturales</div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="stat-pill score-pill" id="hud-score-pill">
+        <span class="stat-label">Puntos</span>
+        <span class="stat-value" id="hud-score">0</span>
+      </div>
+      <div class="stat-pill combo-pill" id="hud-combo-pill" hidden>
+        <span>🔥 Racha</span>
+        <strong id="hud-combo">x2</strong>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn-icon" id="btn-nav-map" title="Mapa de niveles">🗺️ <span>Niveles</span></button>
+      <button class="btn-icon" id="btn-nav-ranking" title="Ranking de puntos">🏆 <span>Ranking</span></button>
+      <button class="btn-icon" id="btn-toggle-sound" title="Activar/Desactivar sonido">🔊</button>
+      <button class="user-chip" id="btn-switch-user" title="Cambiar jugador">
+        <span class="user-chip-avatar" id="hud-avatar"></span>
+        <span class="user-chip-name" id="hud-username">Jugador</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- =================================================================== -->
+    <!-- PANTALLA 1: REGISTRO / LOGIN                                        -->
+    <!-- =================================================================== -->
+    <section class="screen" id="screen-auth">
+      <div class="auth-card">
+        <div class="auth-hero">
+          <div id="auth-mascot"></div>
+          <h1>Aventura de la Nutrición</h1>
+          <p class="auth-subtitle">
+            Supera <strong>5 niveles</strong> con test contrarreloj, sopas de letras,
+            verdadero o falso y conexión de conceptos. ¡Gana puntos y sube al podio!
+          </p>
+        </div>
+
+        <form id="register-form" class="auth-form">
+          <label class="form-label" for="input-username">Elige tu nombre de jugador</label>
+          <input
+            type="text"
+            id="input-username"
+            class="text-input"
+            placeholder="Ej: Marta, Leo, Dra. Clara..."
+            maxlength="20"
+            required
+            autocomplete="off"
+          />
+
+          <div class="form-label">Elige tu avatar</div>
+          <div class="avatar-picker" id="avatar-picker"></div>
+
+          <button type="submit" class="btn-primary btn-lg">
+            ¡Comenzar Aventura! 🚀
+          </button>
+        </form>
+
+        <div id="saved-users-box" class="saved-users" hidden>
+          <div class="saved-users-title">O continúa con tu perfil guardado:</div>
+          <div class="saved-users-list" id="saved-users-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 2: MAPA LINEAL DE NIVELES (1 A 5)                          -->
+    <!-- =================================================================== -->
+    <section class="screen" id="screen-map" hidden>
+      <div class="map-header">
+        <div>
+          <h2>Ruta de la Nutrición</h2>
+          <p class="muted">Avanza de forma lineal del Nivel 1 al Nivel 5. Cada nivel tiene 3 pruebas distintas y sube la dificultad.</p>
+        </div>
+        <div class="map-header-actions">
+          <button class="btn-secondary btn-sm" id="btn-open-ranking-from-map">🏆 Ver Ranking</button>
+        </div>
+      </div>
+
+      <!-- Barra de progreso SVG lineal -->
+      <div class="linear-progress-wrap" id="linear-progress-svg"></div>
+
+      <!-- Tarjetas de los 5 niveles -->
+      <div class="levels-grid" id="levels-grid"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 3: ARENA DE JUEGO                                          -->
+    <!-- =================================================================== -->
+    <section class="screen" id="screen-game" hidden>
+      <div class="game-header">
+        <button class="btn-ghost btn-sm" id="btn-exit-level">← Mapa</button>
+        <div class="game-meta">
+          <span class="level-tag" id="game-level-tag">Nivel 1</span>
+          <span class="trial-tag" id="game-trial-tag">Prueba 1 de 3</span>
+        </div>
+        <div class="trial-dots" id="game-trial-dots"></div>
+      </div>
+
+      <div class="game-stage" id="game-stage">
+        <!-- Se renderiza dinámicamente según el tipo de prueba -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 4: NIVEL COMPLETADO                                        -->
+    <!-- =================================================================== -->
+    <section class="screen" id="screen-level-complete" hidden>
+      <div class="complete-card">
+        <div class="complete-badge" id="complete-badge"></div>
+        <h2 id="complete-title">¡Nivel 1 Completado!</h2>
+        <p id="complete-subtitle" class="muted">Has superado las 3 pruebas con éxito.</p>
+
+        <div class="complete-stars" id="complete-stars"></div>
+
+        <div class="complete-stats">
+          <div class="c-stat">
+            <span class="c-stat-label">Puntos del nivel</span>
+            <strong class="c-stat-val" id="complete-level-points">+0</strong>
+          </div>
+          <div class="c-stat">
+            <span class="c-stat-label">Puntos totales</span>
+            <strong class="c-stat-val" id="complete-total-points">0</strong>
+          </div>
+          <div class="c-stat">
+            <span class="c-stat-label">Aciertos</span>
+            <strong class="c-stat-val" id="complete-accuracy">100%</strong>
+          </div>
+        </div>
+
+        <div class="complete-actions">
+          <button class="btn-primary btn-lg" id="btn-next-level">Siguiente Nivel →</button>
+          <button class="btn-secondary" id="btn-complete-map">Volver al Mapa</button>
+          <button class="btn-ghost" id="btn-complete-ranking">🏆 Ver Ranking</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA 5: RANKING DE PUNTOS                                       -->
+    <!-- =================================================================== -->
+    <section class="screen" id="screen-ranking" hidden>
+      <div class="ranking-card">
+        <div class="ranking-header">
+          <div class="ranking-trophy" id="ranking-trophy"></div>
+          <div>
+            <h2>Ranking de Científicos <span class="mode-badge" id="ranking-mode-badge">💾 Modo Local</span></h2>
+            <p class="muted">Los mejores jugadores ordenados por puntuación total</p>
+          </div>
+          <button class="btn-secondary btn-sm" id="btn-ranking-back">← Volver al Mapa</button>
+        </div>
+
+        <div class="podium" id="ranking-podium"></div>
+
+        <div class="ranking-table-wrap">
+          <table class="ranking-table">
+            <thead>
+              <tr>
+                <th>Pos.</th>
+                <th>Jugador</th>
+                <th>Nivel máx.</th>
+                <th>Puntos</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Firebase SDK (opcional: solo se activa si config/firebase-config.js tiene enabled: true) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script src="config/firebase-config.js"></script>
+  <script src="services/storage.js"></script>
+  <script src="data/levels.js"></script>
+  <script src="svg/graphics.js"></script>
+  <script src="audio/sfx.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
