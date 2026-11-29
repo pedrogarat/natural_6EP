@@ -36,6 +36,7 @@
     <div class="topbar-actions">
       <button class="btn-icon" id="btn-nav-map" title="Mapa de niveles">🗺️ <span>Niveles</span></button>
       <button class="btn-icon" id="btn-nav-ranking" title="Ranking de puntos">🏆 <span>Ranking</span></button>
+      <button class="btn-icon" id="btn-toggle-music" title="Música 8-bits">🎵</button>
       <button class="btn-icon" id="btn-toggle-sound" title="Activar/Desactivar sonido">🔊</button>
       <button class="user-chip" id="btn-switch-user" title="Cambiar jugador">
         <span class="user-chip-avatar" id="hud-avatar"></span>
@@ -46,9 +47,41 @@
 
   <main class="app-container">
     <!-- =================================================================== -->
+    <!-- PANTALLA 0: PANTALLA DE INICIO (SPLASH + MÚSICA 8-BITS)             -->
+    <!-- =================================================================== -->
+    <section class="screen" id="screen-splash">
+      <div class="splash-card">
+        <div class="splash-floating-icons" id="splash-floating-icons" aria-hidden="true"></div>
+        <div class="splash-badge-retro">★ CIENCIAS NATURALES · 6º EP ★</div>
+        <div class="splash-mascot" id="splash-mascot"></div>
+        <h1 class="splash-title">Aventura de la Nutrición</h1>
+        <p class="splash-subtitle">
+          ¡5 niveles, 4 tipos de pruebas, gráficos interactivos y ranking online!<br>
+          ¿Listo para convertirte en Maestro Científico?
+        </p>
+
+        <div class="splash-actions">
+          <button type="button" class="btn-primary btn-lg splash-start-btn" id="btn-splash-start">
+            ▶ PULSA PARA JUGAR
+          </button>
+          <button type="button" class="btn-secondary btn-sm" id="btn-splash-music">
+            🎵 Activar música 8-bits
+          </button>
+        </div>
+
+        <div class="splash-features">
+          <span>⏱️ Test con tiempo</span>
+          <span>🔎 Sopa de letras</span>
+          <span>✅ Verdadero o Falso</span>
+          <span>🔗 Conecta conceptos</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
     <!-- PANTALLA 1: REGISTRO / LOGIN                                        -->
     <!-- =================================================================== -->
-    <section class="screen" id="screen-auth">
+    <section class="screen" id="screen-auth" hidden>
       <div class="auth-card">
         <div class="auth-hero">
           <div id="auth-mascot"></div>

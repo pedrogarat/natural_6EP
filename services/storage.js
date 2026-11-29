@@ -5,15 +5,8 @@
  * - Si no está configurado o falla la conexión, usa localStorage sin interrumpir el juego.
  */
 window.StorageService = (() => {
-  const STORAGE_KEY = "nutricion_game_users_v1";
-  const ACTIVE_USER_KEY = "nutricion_game_active_user_v1";
-
-  const SEED_PLAYERS = [
-    { username: "Dra. Clara", avatar: "doc", totalScore: 2850, maxLevel: 5, completedLevels: { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3 }, isSeed: true },
-    { username: "BioBot 3000", avatar: "bot", totalScore: 2140, maxLevel: 4, completedLevels: { 1: 3, 2: 3, 3: 3, 4: 2 }, isSeed: true },
-    { username: "Leo Rápido", avatar: "fox", totalScore: 1480, maxLevel: 3, completedLevels: { 1: 3, 2: 3, 3: 2 }, isSeed: true },
-    { username: "Búho Nutri", avatar: "owl", totalScore: 920, maxLevel: 2, completedLevels: { 1: 3, 2: 2 }, isSeed: true }
-  ];
+  const STORAGE_KEY = "nutricion_game_users_v2";
+  const ACTIVE_USER_KEY = "nutricion_game_active_user_v2";
 
   let db = null;
   let online = false;
@@ -39,10 +32,9 @@ window.StorageService = (() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) return JSON.parse(raw);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_PLAYERS));
-      return [...SEED_PLAYERS];
+      return [];
     } catch {
-      return [...SEED_PLAYERS];
+      return [];
     }
   }
 
@@ -87,17 +79,8 @@ window.StorageService = (() => {
         const snap = await db.collection("players").orderBy("totalScore", "desc").limit(100).get();
         const remote = [];
         snap.forEach(doc => remote.push(doc.data()));
-        if (remote.length === 0) return local;
-
-        // Mezclar con rivales de ejemplo si hay pocos jugadores aún
-        const merged = [...remote];
-        SEED_PLAYERS.forEach(seed => {
-          if (!merged.some(u => u.username.toLowerCase() === seed.username.toLowerCase())) {
-            merged.push(seed);
-          }
-        });
-        saveLocalUsers(merged);
-        return merged;
+        saveLocalUsers(remote);
+        return remote;
       } catch (err) {
         console.warn("Error leyendo ranking online, usando copia local:", err);
         return local;
@@ -106,7 +89,7 @@ window.StorageService = (() => {
 
     async saveUser(user, allUsers) {
       saveLocalUsers(allUsers);
-      if (!online || !db || user.isSeed) return;
+      if (!online || !db) return;
       try {
         await db.collection("players").doc(docId(user.username)).set({
           username: user.username,

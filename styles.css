@@ -289,6 +289,107 @@ body {
 }
 
 /* ========================================================================= */
+/* PANTALLA DE INICIO (SPLASH + 8-BITS)                                      */
+/* ========================================================================= */
+.splash-card {
+  position: relative;
+  max-width: 680px;
+  margin: 22px auto;
+  background: linear-gradient(160deg, #ffffff 0%, #f0fdfa 55%, #fff7ed 100%);
+  border-radius: 32px;
+  padding: 42px 32px 34px;
+  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.12);
+  border: 3px solid #ffffff;
+  text-align: center;
+  overflow: hidden;
+}
+.splash-floating-icons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.splash-mini-icon {
+  width: 44px;
+  height: 44px;
+  animation: floatSlow 2.8s ease-in-out infinite;
+}
+.splash-mini-icon:nth-child(2) { animation-delay: 0.3s; }
+.splash-mini-icon:nth-child(3) { animation-delay: 0.6s; }
+.splash-mini-icon:nth-child(4) { animation-delay: 0.9s; }
+.splash-mini-icon:nth-child(5) { animation-delay: 1.2s; }
+.splash-mini-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.splash-badge-retro {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #1e293b;
+  color: #ffbe0b;
+  font-family: "Courier New", monospace;
+  font-weight: 900;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 14px;
+}
+.splash-mascot svg {
+  width: 136px;
+  height: 136px;
+}
+.splash-title {
+  margin: 10px 0 8px;
+  font-size: clamp(1.8rem, 4.8vw, 2.55rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #0f766e, #2ec4b6 45%, #3a86ff 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.splash-subtitle {
+  margin: 0 auto 26px;
+  max-width: 500px;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+.splash-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.splash-start-btn {
+  font-size: 1.18rem;
+  padding: 16px 38px;
+  border-radius: 18px;
+  letter-spacing: 0.04em;
+  animation: pulseBtn 2s ease-in-out infinite;
+}
+@keyframes pulseBtn {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+.splash-features {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.splash-features span {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ========================================================================= */
 /* PANTALLA DE REGISTRO                                                      */
 /* ========================================================================= */
 .auth-card {

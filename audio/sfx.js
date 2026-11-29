@@ -1,9 +1,31 @@
 /**
- * Efectos de sonido sintetizados con Web Audio API (sin archivos externos).
+ * Efectos de sonido + Música Chiptune 8-bits sintetizados con Web Audio API
+ * (100% código, sin archivos externos MP3/WAV).
  */
 window.SFX = (() => {
   let ctx = null;
   let muted = false;
+
+  // Estado de la música 8-bits
+  let musicEnabled = true;
+  let musicTimer = null;
+  let musicStep = 0;
+
+  // Melodía alegre estilo NES / 8-bits (32 pasos, en Hz; 0 = silencio)
+  const MELODY_8BIT = [
+    523.25, 0, 659.25, 783.99, 1046.5, 0, 783.99, 659.25,
+    587.33, 0, 698.46, 880.0,  783.99, 0, 659.25, 0,
+    523.25, 0, 659.25, 783.99, 1046.5, 987.77, 880.0, 783.99,
+    698.46, 659.25, 587.33, 659.25, 523.25, 0, 0, 0
+  ];
+
+  // Línea de bajo 8-bits (onda triangular)
+  const BASS_8BIT = [
+    130.81, 0, 196.0, 0, 130.81, 0, 196.0, 0,
+    146.83, 0, 220.0, 0, 196.0,  0, 146.83, 0,
+    130.81, 0, 196.0, 0, 174.61, 0, 130.81, 0,
+    146.83, 0, 196.0, 0, 130.81, 0, 196.0, 0
+  ];
 
   function ensureCtx() {
     if (!ctx) {
@@ -15,7 +37,7 @@ window.SFX = (() => {
   }
 
   function tone(freq, duration, type = "sine", volume = 0.14, delay = 0) {
-    if (muted) return;
+    if (muted || freq <= 0) return;
     const audio = ensureCtx();
     if (!audio) return;
     const now = audio.currentTime + delay;
@@ -31,32 +53,80 @@ window.SFX = (() => {
     osc.stop(now + duration);
   }
 
+  function playMusicStep() {
+    if (!musicEnabled || muted) return;
+    const audio = ensureCtx();
+    if (!audio || audio.state !== "running") return;
+
+    const lead = MELODY_8BIT[musicStep % MELODY_8BIT.length];
+    const bass = BASS_8BIT[musicStep % BASS_8BIT.length];
+
+    if (lead > 0) tone(lead, 0.15, "square", 0.045, 0);
+    if (bass > 0) tone(bass, 0.19, "triangle", 0.08, 0);
+
+    musicStep = (musicStep + 1) % MELODY_8BIT.length;
+  }
+
+  function startMusic() {
+    ensureCtx();
+    if (musicTimer) return;
+    musicEnabled = true;
+    musicTimer = setInterval(playMusicStep, 175); // ~171 BPM ritmo alegre 8-bits
+    playMusicStep();
+  }
+
+  function stopMusic() {
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+  }
+
   return {
+    startMusic,
+    stopMusic,
+    toggleMusic() {
+      musicEnabled = !musicEnabled;
+      if (musicEnabled) {
+        startMusic();
+      } else {
+        stopMusic();
+      }
+      return musicEnabled;
+    },
+    isMusicPlaying() {
+      return musicEnabled && !muted && !!musicTimer;
+    },
     toggleMute() {
       muted = !muted;
+      if (muted) {
+        stopMusic();
+      } else if (musicEnabled) {
+        startMusic();
+      }
       return muted;
     },
     isMuted() {
       return muted;
     },
     click() {
-      tone(540, 0.06, "triangle", 0.08);
+      tone(540, 0.06, "square", 0.06);
     },
     correct() {
-      tone(523.25, 0.12, "triangle", 0.14, 0);
-      tone(659.25, 0.12, "triangle", 0.14, 0.09);
-      tone(783.99, 0.2, "triangle", 0.16, 0.18);
+      tone(523.25, 0.11, "square", 0.09, 0);
+      tone(659.25, 0.11, "square", 0.09, 0.08);
+      tone(783.99, 0.18, "square", 0.1, 0.16);
     },
     wrong() {
-      tone(240, 0.16, "sawtooth", 0.1, 0);
-      tone(185, 0.24, "sawtooth", 0.1, 0.12);
+      tone(240, 0.14, "sawtooth", 0.09, 0);
+      tone(175, 0.22, "sawtooth", 0.09, 0.11);
     },
     tick() {
-      tone(880, 0.04, "sine", 0.06);
+      tone(880, 0.04, "square", 0.05);
     },
     levelUp() {
       const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((n, i) => tone(n, 0.22, "triangle", 0.16, i * 0.11));
+      notes.forEach((n, i) => tone(n, 0.2, "square", 0.1, i * 0.1));
     }
   };
 })();

@@ -56,7 +56,7 @@
     detachResizeHandler();
     document.querySelectorAll(".screen").forEach(s => (s.hidden = true));
     $(screenId).hidden = false;
-    $("topbar").hidden = screenId === "screen-auth";
+    $("topbar").hidden = screenId === "screen-auth" || screenId === "screen-splash";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -179,6 +179,10 @@
   // PANTALLA DE REGISTRO / LOGIN
   // =========================================================================
   function initAuthScreen() {
+    $("splash-mascot").innerHTML = window.SVG_GRAPHICS.mascot;
+    $("splash-floating-icons").innerHTML = Object.values(window.SVG_GRAPHICS.levelIcons)
+      .map(svg => `<div class="splash-mini-icon">${svg}</div>`)
+      .join("");
     $("auth-mascot").innerHTML = window.SVG_GRAPHICS.mascot;
     $("brand-icon").innerHTML = window.SVG_GRAPHICS.mascot;
     $("ranking-trophy").innerHTML = window.SVG_GRAPHICS.trophy;
@@ -1135,8 +1139,16 @@
 
     const sorted = [...state.users].sort((a, b) => b.totalScore - a.totalScore);
 
-    // Podio Top 3 (orden visual: 2º, 1º, 3º)
     const podium = $("ranking-podium");
+    const tbody = $("ranking-tbody");
+
+    if (sorted.length === 0) {
+      podium.innerHTML = `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px 0;">¡Aún no hay jugadores en el ranking! Sé el primero en conseguir puntos.</div>`;
+      tbody.innerHTML = "";
+      return;
+    }
+
+    // Podio Top 3 (orden visual: 2º, 1º, 3º en escritorio)
     const top3 = [sorted[1], sorted[0], sorted[2]].filter(Boolean);
     podium.innerHTML = "";
     top3.forEach(player => {
@@ -1154,7 +1166,6 @@
     });
 
     // Tabla completa
-    const tbody = $("ranking-tbody");
     tbody.innerHTML = sorted
       .map((u, idx) => {
         const isMe = state.currentUser && u.username === state.currentUser.username;
@@ -1177,7 +1188,42 @@
   // =========================================================================
   // EVENTOS GLOBALES E INICIO
   // =========================================================================
+  function updateMusicButtons() {
+    const playing = window.SFX.isMusicPlaying();
+    const splashBtn = $("btn-splash-music");
+    const topBtn = $("btn-toggle-music");
+    if (splashBtn) splashBtn.textContent = playing ? "🎵 Música 8-bits: ON" : "🔇 Música 8-bits: OFF";
+    if (topBtn) topBtn.textContent = playing ? "🎵" : "🔇";
+  }
+
   function bindEvents() {
+    // Pantalla de inicio (Splash) + arranque música 8-bits
+    $("btn-splash-start").addEventListener("click", () => {
+      window.SFX.startMusic();
+      window.SFX.click();
+      updateMusicButtons();
+      showScreen("screen-auth");
+    });
+
+    $("btn-splash-music").addEventListener("click", () => {
+      window.SFX.toggleMusic();
+      updateMusicButtons();
+    });
+
+    // Intentar iniciar la música 8-bits al primer clic/toque en la pantalla de inicio
+    $("screen-splash").addEventListener("pointerdown", e => {
+      if (e.target.closest("#btn-splash-music")) return;
+      if (!window.SFX.isMusicPlaying() && !window.SFX.isMuted()) {
+        window.SFX.startMusic();
+        updateMusicButtons();
+      }
+    }, { once: true });
+
+    $("btn-toggle-music").addEventListener("click", () => {
+      window.SFX.toggleMusic();
+      updateMusicButtons();
+    });
+
     $("register-form").addEventListener("submit", e => {
       e.preventDefault();
       const name = $("input-username").value.trim();
@@ -1242,6 +1288,7 @@
     $("btn-toggle-sound").addEventListener("click", () => {
       const muted = window.SFX.toggleMute();
       $("btn-toggle-sound").textContent = muted ? "🔇" : "🔊";
+      updateMusicButtons();
     });
   }
 
@@ -1251,8 +1298,11 @@
     initAuthScreen();
     bindEvents();
 
-    // Mostrar pantalla de registro con acceso rápido a perfiles guardados
-    showScreen("screen-auth");
+    // Mostrar pantalla de inicio con música 8-bits
+    showScreen("screen-splash");
+    // Intentar reproducir música 8-bits si el navegador permite autoplay
+    window.SFX.startMusic();
+    updateMusicButtons();
   }
 
   document.addEventListener("DOMContentLoaded", bootstrap);
