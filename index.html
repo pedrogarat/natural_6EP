@@ -12,6 +12,30 @@
   <!-- Contenedor de puntos flotantes (+120 pts) -->
   <div id="floating-layer" aria-hidden="true"></div>
 
+  <!-- Ventana flotante "¿Estás listo?" con cuenta regresiva de 5 segundos -->
+  <div class="ready-overlay" id="ready-overlay" hidden>
+    <div class="ready-modal">
+      <div class="ready-tag" id="ready-tag">⏱️ PRUEBA CON TIEMPO</div>
+      <h2 class="ready-title">¿Estás listo?</h2>
+      <p class="ready-desc" id="ready-desc">Prepárate, empieza en...</p>
+      <div class="ready-countdown-wrap">
+        <svg viewBox="0 0 120 120" class="ready-ring-svg">
+          <circle class="ready-ring-bg" cx="60" cy="60" r="50" />
+          <circle class="ready-ring-fg" id="ready-ring-fg" cx="60" cy="60" r="50"
+                  stroke-dasharray="314.16" stroke-dashoffset="0" />
+        </svg>
+        <div class="ready-number" id="ready-number">5</div>
+      </div>
+      <button type="button" class="btn-primary btn-sm" id="btn-ready-skip">¡Empezar ya! 🚀</button>
+    </div>
+  </div>
+
+  <!-- Toast flotante de fase completada -->
+  <div class="phase-toast" id="phase-toast" hidden>
+    <span class="phase-toast-icon">🎉</span>
+    <span id="phase-toast-text">¡Fase completada!</span>
+  </div>
+
   <!-- Barra superior -->
   <header class="topbar" id="topbar" hidden>
     <div class="brand" id="btn-home-brand" role="button" tabindex="0">
@@ -163,7 +187,25 @@
     <!-- =================================================================== -->
     <section class="screen" id="screen-level-complete" hidden>
       <div class="complete-card">
-        <div class="complete-badge" id="complete-badge"></div>
+        <div class="complete-hero-anim">
+          <svg class="sunburst-svg" viewBox="0 0 200 200" aria-hidden="true">
+            <g transform="translate(100,100)">
+              <polygon points="0,0 -14,-96 14,-96" fill="#ffbe0b" opacity="0.22" transform="rotate(0)"/>
+              <polygon points="0,0 -14,-96 14,-96" fill="#2ec4b6" opacity="0.18" transform="rotate(30)"/>
+              <polygon points="0,0 -14,-96 14,-96" fill="#ffbe0b" opacity="0.22" transform="rotate(60)"/>
+              <polygon points="0,0 -14,-96 14,-96" fill="#ff9f1c" opacity="0.18" transform="rotate(90)"/>
+              <polygon points="0,0 -14,-96 14,-96" fill="#ffbe0b" opacity="0.22" transform="rotate(120)"/>
+              <polygon points="0,0 -14,-96 14,-96" fill="#3a86ff" opacity="0.16" transform="rotate(150)"/>
+              <polygon points="0,0 -14,-96 14,-96" fill="#ffbe0b" opacity="0.22" transform="rotate(180)"/>
+              <polygon points="0,0 -14,-96 14,-96" fill="#2ec4b6" opacity="0.18" transform="rotate(210)"/>
+              <polygon points="0,0 -14,-96 14,-96" fill="#ffbe0b" opacity="0.22" transform="rotate(240)"/>
+              <polygon points="0,0 -14,-96 14,-96" fill="#ff9f1c" opacity="0.18" transform="rotate(270)"/>
+              <polygon points="0,0 -14,-96 14,-96" fill="#ffbe0b" opacity="0.22" transform="rotate(300)"/>
+              <polygon points="0,0 -14,-96 14,-96" fill="#3a86ff" opacity="0.16" transform="rotate(330)"/>
+            </g>
+          </svg>
+          <div class="complete-badge" id="complete-badge"></div>
+        </div>
         <h2 id="complete-title">¡Nivel 1 Completado!</h2>
         <p id="complete-subtitle" class="muted">Has superado las 3 pruebas con éxito.</p>
 

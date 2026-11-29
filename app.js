@@ -53,10 +53,14 @@
 
   function showScreen(screenId) {
     clearActiveTimer();
+    cancelReadyModal();
     detachResizeHandler();
     document.querySelectorAll(".screen").forEach(s => (s.hidden = true));
     $(screenId).hidden = false;
     $("topbar").hidden = screenId === "screen-auth" || screenId === "screen-splash";
+    if (screenId === "screen-splash" || screenId === "screen-auth" || screenId === "screen-map" || screenId === "screen-ranking") {
+      window.SFX.setTrack("menu");
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -319,6 +323,91 @@
     });
   }
 
+  let readyTimer = null;
+
+  function cancelReadyModal() {
+    if (readyTimer) {
+      clearInterval(readyTimer);
+      readyTimer = null;
+    }
+    const overlay = $("ready-overlay");
+    if (overlay) overlay.hidden = true;
+  }
+
+  function showReadyCountdown(trial, onStart) {
+    cancelReadyModal();
+    const overlay = $("ready-overlay");
+    const numEl = $("ready-number");
+    const ringEl = $("ready-ring-fg");
+    const descEl = $("ready-desc");
+    const tagEl = $("ready-tag");
+    const skipBtn = $("btn-ready-skip");
+    const circ = 2 * Math.PI * 50;
+
+    tagEl.textContent = trial.type === "quiz" ? "⏱️ TEST CONTRARRELOJ" : "⏱️ VERDADERO O FALSO";
+    descEl.textContent = `${trial.title} · ${trial.timePerQuestion}s por pregunta`;
+    overlay.hidden = false;
+
+    let count = 5;
+    let started = false;
+
+    function finishCountdown() {
+      if (started) return;
+      started = true;
+      cancelReadyModal();
+      window.SFX.countdownBeep(true);
+      onStart();
+    }
+
+    function paintStep() {
+      numEl.textContent = count > 0 ? count : "¡YA!";
+      numEl.classList.remove("pulse");
+      void numEl.offsetWidth;
+      numEl.classList.add("pulse");
+      const progress = (5 - Math.max(0, count)) / 5;
+      ringEl.style.strokeDashoffset = `${circ * progress}`;
+      if (count > 0) {
+        window.SFX.countdownBeep(false);
+      }
+    }
+
+    skipBtn.onclick = () => {
+      window.SFX.click();
+      finishCountdown();
+    };
+
+    paintStep();
+    readyTimer = setInterval(() => {
+      count--;
+      if (count <= 0) {
+        finishCountdown();
+      } else {
+        paintStep();
+      }
+    }, 1000);
+  }
+
+  function showPhaseToast(text) {
+    const toast = $("phase-toast");
+    $("phase-toast-text").textContent = text;
+    toast.hidden = false;
+    setTimeout(() => {
+      toast.hidden = true;
+    }, 1500);
+  }
+
+  function animateCounter(el, targetValue, prefix = "+") {
+    const duration = 900;
+    const start = performance.now();
+    function frame(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = `${prefix}${Math.round(targetValue * eased)}`;
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
   // =========================================================================
   // FLUJO LINEAL DE UN NIVEL (3 PRUEBAS CONSECUTIVAS)
   // =========================================================================
@@ -331,11 +420,14 @@
     state.streak = 0;
     updateHUD();
     showScreen("screen-game");
+    const level = window.GAME_LEVELS[levelIdx];
+    window.SFX.setTrack(`level${level.id}`);
     renderCurrentTrial();
   }
 
   function renderCurrentTrial() {
     clearActiveTimer();
+    cancelReadyModal();
     detachResizeHandler();
 
     const level = window.GAME_LEVELS[state.currentLevelIdx];
@@ -351,9 +443,11 @@
       .join("");
 
     if (trial.type === "quiz") {
-      renderQuizTrial(trial);
+      $("game-stage").innerHTML = `<div style="text-align:center;padding:60px 16px;" class="muted">Preparando prueba...</div>`;
+      showReadyCountdown(trial, () => renderQuizTrial(trial));
     } else if (trial.type === "truefalse") {
-      renderTrueFalseTrial(trial);
+      $("game-stage").innerHTML = `<div style="text-align:center;padding:60px 16px;" class="muted">Preparando prueba...</div>`;
+      showReadyCountdown(trial, () => renderTrueFalseTrial(trial));
     } else if (trial.type === "wordsearch") {
       renderWordSearchTrial(trial);
     } else if (trial.type === "match") {
@@ -364,8 +458,12 @@
   function advanceTrial() {
     const level = window.GAME_LEVELS[state.currentLevelIdx];
     if (state.currentTrialIdx + 1 < level.trials.length) {
+      window.SFX.trialComplete();
+      showPhaseToast(`¡Fase ${state.currentTrialIdx + 1} completada!`);
       state.currentTrialIdx++;
-      renderCurrentTrial();
+      setTimeout(() => {
+        renderCurrentTrial();
+      }, 900);
     } else {
       finishLevel();
     }
@@ -373,9 +471,11 @@
 
   function finishLevel() {
     clearActiveTimer();
+    cancelReadyModal();
     detachResizeHandler();
     window.SFX.levelUp();
     launchConfetti();
+    setTimeout(launchConfetti, 550);
 
     const level = window.GAME_LEVELS[state.currentLevelIdx];
     const accuracy = state.levelAttempts > 0 ? Math.round((state.levelCorrect / state.levelAttempts) * 100) : 100;
@@ -397,7 +497,7 @@
     $("complete-title").textContent = level.id === 5 ? "🎉 ¡Has completado toda la Aventura!" : `¡Nivel ${level.id} Completado!`;
     $("complete-subtitle").textContent = `Bonus de nivel incluido: +${levelBonus} pts. ¡Gran trabajo, ${state.currentUser.username}!`;
     $("complete-stars").innerHTML = [1, 2, 3].map(s => window.SVG_GRAPHICS.star(s <= stars)).join("");
-    $("complete-level-points").textContent = `+${state.levelScore}`;
+    animateCounter($("complete-level-points"), state.levelScore, "+");
     $("complete-total-points").textContent = state.currentUser.totalScore;
     $("complete-accuracy").textContent = `${accuracy}%`;
 
