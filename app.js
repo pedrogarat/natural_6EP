@@ -840,7 +840,7 @@
       }
     }
 
-    const alphabet = "ABCDEEFGHIIJLMNNOOPQRSTUVZ";
+    const alphabet = "ABCDEEFGHIIJLMNÑNOOPQRSTUVZ";
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
         if (grid[r][c] === "") {
