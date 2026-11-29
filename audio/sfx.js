@@ -32,14 +32,16 @@ window.SFX = (() => {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) ctx = new AudioCtx();
     }
-    if (ctx && ctx.state === "suspended") ctx.resume();
+    if (ctx && ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
     return ctx;
   }
 
   function tone(freq, duration, type = "sine", volume = 0.14, delay = 0) {
     if (muted || freq <= 0) return;
     const audio = ensureCtx();
-    if (!audio) return;
+    if (!audio || audio.state !== "running") return;
     const now = audio.currentTime + delay;
     const osc = audio.createOscillator();
     const gain = audio.createGain();
@@ -61,18 +63,21 @@ window.SFX = (() => {
     const lead = MELODY_8BIT[musicStep % MELODY_8BIT.length];
     const bass = BASS_8BIT[musicStep % BASS_8BIT.length];
 
-    if (lead > 0) tone(lead, 0.15, "square", 0.045, 0);
-    if (bass > 0) tone(bass, 0.19, "triangle", 0.08, 0);
+    if (lead > 0) tone(lead, 0.15, "square", 0.055, 0);
+    if (bass > 0) tone(bass, 0.19, "triangle", 0.09, 0);
 
     musicStep = (musicStep + 1) % MELODY_8BIT.length;
   }
 
   function startMusic() {
-    ensureCtx();
-    if (musicTimer) return;
+    const audio = ensureCtx();
     musicEnabled = true;
-    musicTimer = setInterval(playMusicStep, 175); // ~171 BPM ritmo alegre 8-bits
-    playMusicStep();
+    if (!musicTimer) {
+      musicTimer = setInterval(playMusicStep, 175);
+    }
+    if (audio && audio.state === "running") {
+      playMusicStep();
+    }
   }
 
   function stopMusic() {
@@ -85,7 +90,27 @@ window.SFX = (() => {
   return {
     startMusic,
     stopMusic,
+    unlock(onUnlocked) {
+      const audio = ensureCtx();
+      if (!audio) return;
+      if (audio.state === "running") {
+        if (musicEnabled && !muted && !musicTimer) startMusic();
+        if (onUnlocked) onUnlocked();
+      } else {
+        audio.resume().then(() => {
+          if (musicEnabled && !muted) startMusic();
+          if (onUnlocked) onUnlocked();
+        }).catch(() => {});
+      }
+    },
     toggleMusic() {
+      const audio = ensureCtx();
+      // Si el navegador aún tenía el audio bloqueado, el primer clic lo activa
+      if (audio && audio.state !== "running") {
+        musicEnabled = true;
+        audio.resume().then(() => startMusic()).catch(() => {});
+        return true;
+      }
       musicEnabled = !musicEnabled;
       if (musicEnabled) {
         startMusic();
@@ -95,7 +120,7 @@ window.SFX = (() => {
       return musicEnabled;
     },
     isMusicPlaying() {
-      return musicEnabled && !muted && !!musicTimer;
+      return musicEnabled && !muted && !!musicTimer && !!ctx && ctx.state === "running";
     },
     toggleMute() {
       muted = !muted;

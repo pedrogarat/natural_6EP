@@ -1192,36 +1192,41 @@
     const playing = window.SFX.isMusicPlaying();
     const splashBtn = $("btn-splash-music");
     const topBtn = $("btn-toggle-music");
-    if (splashBtn) splashBtn.textContent = playing ? "🎵 Música 8-bits: ON" : "🔇 Música 8-bits: OFF";
+    if (splashBtn) splashBtn.textContent = playing ? "🎵 Música 8-bits: ON" : "🔊 Toca aquí para activar música 8-bits";
     if (topBtn) topBtn.textContent = playing ? "🎵" : "🔇";
   }
 
   function bindEvents() {
+    // Desbloquear audio 8-bits automáticamente en el primer gesto del usuario (clic, toque o tecla)
+    const unlockOnce = e => {
+      if (e.target && e.target.closest && (e.target.closest("#btn-splash-music") || e.target.closest("#btn-toggle-music") || e.target.closest("#btn-toggle-sound"))) {
+        return;
+      }
+      window.SFX.unlock(() => {
+        updateMusicButtons();
+      });
+    };
+    ["pointerdown", "keydown", "touchstart"].forEach(evt => {
+      document.addEventListener(evt, unlockOnce, { once: true });
+    });
+
     // Pantalla de inicio (Splash) + arranque música 8-bits
     $("btn-splash-start").addEventListener("click", () => {
-      window.SFX.startMusic();
-      window.SFX.click();
-      updateMusicButtons();
+      window.SFX.unlock(() => {
+        window.SFX.click();
+        updateMusicButtons();
+      });
       showScreen("screen-auth");
     });
 
     $("btn-splash-music").addEventListener("click", () => {
       window.SFX.toggleMusic();
-      updateMusicButtons();
+      setTimeout(updateMusicButtons, 80);
     });
-
-    // Intentar iniciar la música 8-bits al primer clic/toque en la pantalla de inicio
-    $("screen-splash").addEventListener("pointerdown", e => {
-      if (e.target.closest("#btn-splash-music")) return;
-      if (!window.SFX.isMusicPlaying() && !window.SFX.isMuted()) {
-        window.SFX.startMusic();
-        updateMusicButtons();
-      }
-    }, { once: true });
 
     $("btn-toggle-music").addEventListener("click", () => {
       window.SFX.toggleMusic();
-      updateMusicButtons();
+      setTimeout(updateMusicButtons, 80);
     });
 
     $("register-form").addEventListener("submit", e => {
