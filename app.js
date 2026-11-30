@@ -76,7 +76,8 @@
     if ($("btn-lang-es")) $("btn-lang-es").classList.toggle("active", state.lang === "es");
     if ($("btn-lang-en")) $("btn-lang-en").classList.toggle("active", state.lang === "en");
     if ($("btn-lang-toggle")) {
-      $("btn-lang-toggle").innerHTML = state.lang === "en" ? "🇬🇧 <span>EN</span>" : "🇪🇸 <span>ES</span>";
+      const flag = state.lang === "en" ? window.SVG_GRAPHICS.flags.en : window.SVG_GRAPHICS.flags.es;
+      $("btn-lang-toggle").innerHTML = `${flag} <span>${state.lang === "en" ? "EN" : "ES"}</span>`;
     }
 
     // Splash

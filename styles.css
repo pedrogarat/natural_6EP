@@ -329,6 +329,17 @@ body {
   color: var(--muted);
   transition: all 0.16s;
   font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.flag-svg {
+  width: 22px;
+  height: 15px;
+  border-radius: 2.5px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+  flex-shrink: 0;
+  display: inline-block;
 }
 .lang-pill.active {
   background: linear-gradient(135deg, var(--primary), var(--primary-dark));

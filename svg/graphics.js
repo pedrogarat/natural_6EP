@@ -4,6 +4,25 @@
  */
 
 window.SVG_GRAPHICS = {
+  // Banderas SVG (se ven perfectas en Windows, Mac, Android e iOS)
+  flags: {
+    es: `<svg class="flag-svg" viewBox="0 0 24 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="24" height="16" rx="2.5" fill="#AA151B"/>
+      <rect y="4" width="24" height="8" fill="#F1BF00"/>
+      <rect x="5" y="6" width="3" height="4" rx="0.8" fill="#AA151B"/>
+    </svg>`,
+    en: `<svg class="flag-svg" viewBox="0 0 24 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <clipPath id="ukClip"><rect width="24" height="16" rx="2.5"/></clipPath>
+      <g clip-path="url(#ukClip)">
+        <rect width="24" height="16" fill="#012169"/>
+        <path d="M0 0 L24 16 M24 0 L0 16" stroke="#FFFFFF" stroke-width="3.2"/>
+        <path d="M0 0 L24 16 M24 0 L0 16" stroke="#C8102E" stroke-width="1.6"/>
+        <path d="M12 0 V16 M0 8 H24" stroke="#FFFFFF" stroke-width="5"/>
+        <path d="M12 0 V16 M0 8 H24" stroke="#C8102E" stroke-width="3"/>
+      </g>
+    </svg>`
+  },
+
   // Iconos temáticos de cada nivel
   levelIcons: {
     nutrition: `
