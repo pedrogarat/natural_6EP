@@ -1,13 +1,13 @@
 /**
- * Catálogo ampliado de niveles y pruebas de "Aventura de la Nutrición"
+ * Catálogo ampliado (2ª tanda) de niveles y pruebas de "Aventura de la Nutrición"
  * 5 niveles × 3 pruebas = 15 pruebas.
- * Total actual: 141 ítems (42 Test + 30 Verdadero/Falso + 42 Parejas + 27 Palabras de Sopa).
+ * Total actual: 215 ítems (68 Test + 48 Verdadero/Falso + 63 Parejas + 36 Palabras de Sopa).
  * Todas las pruebas seleccionan ítems al azar en cada partida.
  */
 
 window.GAME_LEVELS = [
   // =========================================================================
-  // NIVEL 1 — FÁCIL: NUTRICIÓN Y DIETA SALUDABLE
+  // NIVEL 1 — FÁCIL: NUTRICIÓN, DIETA SALUDABLE Y MALNUTRICIÓN
   // =========================================================================
   {
     id: 1,
@@ -30,10 +30,10 @@ window.GAME_LEVELS = [
         questionsPerRound: 4,
         questions: [
           {
-            question: "¿Qué proceso transforma los nutrientes, el agua y el oxígeno en energía para vivir?",
+            question: "¿Cómo se llama el proceso por el que nuestro cuerpo obtiene nutrientes y los transforma en energía para vivir?",
             options: ["La nutrición", "La fotosíntesis", "La hibernación", "La evaporación"],
             correct: 0,
-            explanation: "La nutrición transforma los nutrientes en energía gracias a cuatro aparatos."
+            explanation: "La nutrición permite obtener nutrientes, agua y oxígeno y transformar los nutrientes en energía."
           },
           {
             question: "¿Qué grupo de nutrientes nos ayuda a formar células y tejidos?",
@@ -98,6 +98,67 @@ window.GAME_LEVELS = [
             ],
             correct: 0,
             explanation: "La etiqueta indica de dónde viene el producto, sus ingredientes y su puntuación nutricional (A–E)."
+          },
+          {
+            question: "Según la OMS, ¿qué significa el término 'malnutrición'?",
+            options: [
+              "Carencias, excesos o desequilibrios en la ingesta de nutrientes y energía",
+              "Comer demasiadas frutas y verduras frescas",
+              "Beber dos litros de agua al día",
+              "Hacer deporte todos los días"
+            ],
+            correct: 0,
+            explanation: "La malnutrición incluye tanto la desnutrición (falta de nutrientes) como la sobrenutrición (exceso o mala calidad)."
+          },
+          {
+            question: "¿Cuál de estos problemas de salud está directamente relacionado con una mala alimentación?",
+            options: ["La anemia y la diabetes tipo 2", "La gripe común", "Un esguince de tobillo", "Una infección ocular"],
+            correct: 0,
+            explanation: "Una mala dieta puede provocar problemas como anemia, falta de energía, diabetes tipo 2 o enfermedades cardíacas."
+          },
+          {
+            question: "¿Cómo clasificarías la pasta, el arroz y el pan según su función nutricional?",
+            options: [
+              "Alimentos energéticos",
+              "Alimentos exclusivamente reguladores",
+              "Alimentos sin nutrientes",
+              "Sustancias de desecho"
+            ],
+            correct: 0,
+            explanation: "Son ricos en hidratos de carbono, por lo que nos aportan energía."
+          },
+          {
+            question: "¿Cómo clasificarías el brócoli, las manzanas y los plátanos según su función?",
+            options: [
+              "Alimentos protectores y reguladores",
+              "Alimentos ricos en grasas animales",
+              "Alimentos formadores de coágulos",
+              "Alimentos con etiqueta E"
+            ],
+            correct: 0,
+            explanation: "Las frutas y verduras aportan vitaminas y minerales que regulan y protegen el cuerpo."
+          },
+          {
+            question: "¿Qué tipo de alimento necesita en buena cantidad un niño o niña que está creciendo?",
+            options: [
+              "Proteínas (carne, pescado, huevos, lácteos, legumbres) dentro de una dieta equilibrada",
+              "Solo refrescos azucarados",
+              "Únicamente patatas fritas de bolsa",
+              "Solo agua sin otros alimentos"
+            ],
+            correct: 0,
+            explanation: "Las proteínas son fundamentales para formar nuevas células y tejidos durante el crecimiento."
+          },
+          {
+            question: "¿Qué indica la rueda de los alimentos?",
+            options: [
+              "La proporción y frecuencia con la que debemos comer cada grupo de alimentos",
+              "El horario exacto de la cena",
+              "El precio de los alimentos en el mercado",
+              "Las calorías de los dulces únicamente"
+            ],
+            correct: 0,
+            explanation: "La rueda de los alimentos muestra cuánto debemos consumir de cada grupo para tener una dieta equilibrada."
           }
         ]
       },
@@ -116,7 +177,11 @@ window.GAME_LEVELS = [
           { left: "Grasas", right: "Dan energía y aíslan del frío" },
           { left: "Rueda de los alimentos", right: "Indica cuánto comer de cada grupo" },
           { left: "Letra A en la etiqueta", right: "Alimento más saludable" },
-          { left: "Alimentos locales", right: "Más frescos y con mejor calidad nutricional" }
+          { left: "Alimentos locales", right: "Más frescos y con mejor calidad nutricional" },
+          { left: "Desnutrición", right: "No recibir suficientes nutrientes esenciales" },
+          { left: "Sobrenutrición", right: "Tomar más calorías o nutrientes de los necesarios" },
+          { left: "Dieta equilibrada", right: "Ingerir los nutrientes adecuados en su justa medida" },
+          { left: "Alimentos constructores", right: "Ayudan a crecer y reparar células (proteínas)" }
         ]
       },
       {
@@ -177,6 +242,36 @@ window.GAME_LEVELS = [
             statement: "Las legumbres y los productos lácteos son buenas fuentes de proteínas.",
             answer: true,
             explanation: "Carne, productos lácteos y legumbres nos aportan proteínas."
+          },
+          {
+            statement: "La malnutrición solo ocurre cuando una persona pasa hambre; comer en exceso nunca es malnutrición.",
+            answer: false,
+            explanation: "La OMS define malnutrición tanto por falta de nutrientes (desnutrición) como por exceso o mala calidad (sobrenutrición)."
+          },
+          {
+            statement: "Una dieta rica en azúcares y grasas de mala calidad puede aumentar el riesgo de diabetes tipo 2.",
+            answer: true,
+            explanation: "El exceso de azúcares y grasas poco saludables favorece enfermedades como la diabetes tipo 2 y problemas cardíacos."
+          },
+          {
+            statement: "La gripe es una enfermedad causada directamente por comer pocas verduras.",
+            answer: false,
+            explanation: "La gripe está causada por un virus, no directamente por una mala dieta."
+          },
+          {
+            statement: "El pescado, la carne y el yogur son ejemplos de alimentos ricos en proteínas.",
+            answer: true,
+            explanation: "Todos ellos aportan proteínas para construir y reparar tejidos."
+          },
+          {
+            statement: "Un deportista que entrena todos los días necesita adaptar sus nutrientes a su mayor gasto de energía.",
+            answer: true,
+            explanation: "La dieta equilibrada debe adaptarse a la edad y al nivel de actividad física."
+          },
+          {
+            statement: "La falta de energía y la anemia pueden ser consecuencias de una alimentación deficiente.",
+            answer: true,
+            explanation: "Sin los nutrientes adecuados (como hierro o hidratos de carbono), aparecen fatiga y anemia."
           }
         ]
       }
@@ -202,7 +297,7 @@ window.GAME_LEVELS = [
         type: "wordsearch",
         title: "Sopa de Letras Digestiva",
         question: "Busca en esta sopa de letras 4 palabras clave del aparato digestivo (horizontales, verticales o diagonales):",
-        gridSize: 9,
+        gridSize: 10,
         allowDiagonal: true,
         allowReverse: false,
         wordsPerRound: 4,
@@ -216,7 +311,10 @@ window.GAME_LEVELS = [
           { word: "PANCREAS", hint: "Órgano accesorio que produce jugo pancreático" },
           { word: "SALIVA", hint: "Líquido de la boca que ayuda a formar el bolo" },
           { word: "QUIMO", hint: "Mezcla en la que se convierte el bolo en el estómago" },
-          { word: "BILIS", hint: "Sustancia del hígado que ayuda a digerir en el intestino delgado" }
+          { word: "BILIS", hint: "Sustancia del hígado que ayuda a digerir en el intestino delgado" },
+          { word: "ANO", hint: "Abertura final por donde se expulsan las heces" },
+          { word: "RECTO", hint: "Tramo final del intestino grueso antes del ano" },
+          { word: "VESICULA", hint: "Pequeño saco junto al hígado que almacena la bilis" }
         ]
       },
       {
@@ -307,6 +405,52 @@ window.GAME_LEVELS = [
             ],
             correct: 0,
             explanation: "Nutrientes de buena calidad, dieta equilibrada, mucha agua e ir al baño con regularidad cuidan el aparato digestivo."
+          },
+          {
+            question: "¿Qué órgano produce los jugos gástricos que ayudan a descomponer la comida?",
+            options: ["El estómago", "El esófago", "Los riñones", "Los pulmones"],
+            correct: 0,
+            explanation: "En el estómago se segregan los jugos gástricos para transformar el bolo en quimo."
+          },
+          {
+            question: "¿Qué papel tienen las bacterias intestinales en el intestino grueso?",
+            options: [
+              "Ayudan a terminar el proceso de digestión",
+              "Producen saliva en la boca",
+              "Bombean sangre al corazón",
+              "Filtran el aire de la nariz"
+            ],
+            correct: 0,
+            explanation: "En el intestino grueso se absorbe el agua y las bacterias intestinales completan la digestión."
+          },
+          {
+            question: "¿Qué glándulas producen la saliva que humedece el alimento en la boca?",
+            options: ["Las glándulas salivales", "Las glándulas sudoríparas", "El páncreas", "Los alvéolos"],
+            correct: 0,
+            explanation: "Las glándulas salivales son órganos accesorios situados en la boca."
+          },
+          {
+            question: "¿Qué parte del cuerpo conecta la boca con el esófago?",
+            options: ["La faringe", "El recto", "La vejiga", "El apéndice"],
+            correct: 0,
+            explanation: "El alimento pasa de la boca a la faringe y después baja por el esófago."
+          },
+          {
+            question: "¿Qué órgano pequeño junto al hígado almacena la bilis?",
+            options: ["La vesícula biliar", "El apéndice", "La laringe", "La aurícula"],
+            correct: 0,
+            explanation: "La vesícula biliar guarda la bilis producida por el hígado hasta que se necesita en la digestión."
+          },
+          {
+            question: "¿Qué diferencia hay entre el tubo digestivo y los órganos accesorios?",
+            options: [
+              "El alimento pasa por el tubo digestivo, mientras los órganos accesorios producen sustancias para digerirlo",
+              "No hay ninguna diferencia",
+              "El alimento solo pasa por el hígado y el páncreas",
+              "Los órganos accesorios están fuera del cuerpo"
+            ],
+            correct: 0,
+            explanation: "El tubo digestivo es el conducto por el que viaja la comida; las glándulas anejas vierten jugos esenciales."
           }
         ]
       },
@@ -325,7 +469,11 @@ window.GAME_LEVELS = [
           { left: "Glándulas salivales", right: "Producen saliva en la boca" },
           { left: "Intestino delgado", right: "Absorbe los nutrientes hacia la sangre" },
           { left: "Intestino grueso", right: "Absorbe el agua con ayuda de bacterias" },
-          { left: "Tubo digestivo", right: "Órganos por los que pasa el alimento" }
+          { left: "Tubo digestivo", right: "Órganos por los que pasa el alimento" },
+          { left: "Páncreas", right: "Produce jugo pancreático para el intestino" },
+          { left: "Esófago", right: "Conduce el bolo alimenticio al estómago" },
+          { left: "Vesícula biliar", right: "Almacena la bilis fabricada por el hígado" },
+          { left: "Bolo alimenticio", right: "Alimento masticado y mezclado con saliva" }
         ]
       }
     ]
@@ -403,6 +551,36 @@ window.GAME_LEVELS = [
             statement: "Nuestras células necesitan oxígeno para realizar sus funciones vitales.",
             answer: true,
             explanation: "El oxígeno es imprescindible para las funciones vitales celulares."
+          },
+          {
+            statement: "El intercambio de gases tiene lugar en la tráquea.",
+            answer: false,
+            explanation: "La tráquea solo conduce el aire; el intercambio de gases ocurre en los alvéolos."
+          },
+          {
+            statement: "Necesitamos más oxígeno corriendo para alcanzar un autobús que durmiendo.",
+            answer: true,
+            explanation: "Al correr los músculos trabajan intensamente y consumen mucho más oxígeno."
+          },
+          {
+            statement: "Los bronquios se ramifican en conductos aún más finos llamados bronquiolos.",
+            answer: true,
+            explanation: "La tráquea se divide en bronquios, estos en bronquiolos y al final están los alvéolos."
+          },
+          {
+            statement: "Los alvéolos están rodeados de capilares sanguíneos para facilitar el paso de gases.",
+            answer: true,
+            explanation: "Los capilares recogen el oxígeno del alvéolo y le entregan el dióxido de carbono."
+          },
+          {
+            statement: "El aire solo puede entrar en el cuerpo por la nariz, nunca por la boca.",
+            answer: false,
+            explanation: "El aire puede entrar por la nariz o por la boca, aunque por la nariz se filtra y calienta mejor."
+          },
+          {
+            statement: "Al relajarse el diafragma, los pulmones se contraen y el aire sale hacia el exterior.",
+            answer: true,
+            explanation: "Esa es la fase previa a la exhalación."
           }
         ]
       },
@@ -425,7 +603,10 @@ window.GAME_LEVELS = [
           { word: "BRONQUIO", hint: "Rama en la que se divide la tráquea al entrar al pulmón" },
           { word: "DIAFRAGMA", hint: "Músculo bajo los pulmones que se contrae al inhalar" },
           { word: "OXIGENO", hint: "Gas del aire que necesitan nuestras células" },
-          { word: "LOBULO", hint: "Cada una de las partes (superior, medio, inferior) del pulmón" }
+          { word: "LOBULO", hint: "Cada una de las partes (superior, medio, inferior) del pulmón" },
+          { word: "AIRE", hint: "Mezcla de gases que inhalamos y exhalamos" },
+          { word: "FARINGE", hint: "Conducto compartido por los aparatos digestivo y respiratorio" },
+          { word: "CAPILAR", hint: "Vaso finísimo que rodea los alvéolos" }
         ]
       },
       {
@@ -443,7 +624,11 @@ window.GAME_LEVELS = [
           { left: "Vías respiratorias", right: "Conductos por los que viaja el aire" },
           { left: "Nariz", right: "Filtra y calienta el aire al entrar" },
           { left: "Oxígeno (O₂)", right: "Gas que pasa al torrente sanguíneo" },
-          { left: "Dióxido de carbono (CO₂)", right: "Gas de desecho que expulsamos al respirar" }
+          { left: "Dióxido de carbono (CO₂)", right: "Gas de desecho que expulsamos al respirar" },
+          { left: "Tráquea", right: "Tubo que baja desde la laringe hasta los bronquios" },
+          { left: "Bronquios", right: "Dos conductos que entran en cada pulmón" },
+          { left: "Bronquiolos", right: "Ramificaciones finas que terminan en alvéolos" },
+          { left: "Lóbulos pulmonares", right: "Divisiones superior, media e inferior del pulmón" }
         ]
       }
     ]
@@ -493,7 +678,7 @@ window.GAME_LEVELS = [
             question: "¿Qué vasos sanguíneos llevan la sangre oxigenada desde el corazón al resto del cuerpo?",
             options: ["Las venas", "Las arterias", "Los uréteres", "Los bronquios"],
             correct: 1,
-            explanation: "Las arterias transportan sangre oxigenada; las venas devuelven sangre desoxigenada."
+            explanation: "En el circuito general, las arterias transportan sangre oxigenada y las venas devuelven sangre desoxigenada."
           },
           {
             question: "¿Cuál es la parte líquida de la sangre formada por agua, sales, nutrientes y desechos?",
@@ -551,6 +736,62 @@ window.GAME_LEVELS = [
             options: ["El circuito sistémico", "El circuito digestivo", "El circuito urinario", "El circuito pulmonar"],
             correct: 0,
             explanation: "El circuito sistémico reparte la sangre oxigenada a todo el cuerpo y devuelve el CO₂ al corazón."
+          },
+          {
+            question: "¿Qué son los glóbulos rojos y cuál es su función principal?",
+            options: [
+              "Células sanguíneas que transportan oxígeno y dióxido de carbono por todo el cuerpo",
+              "Células que producen sudor en la piel",
+              "Tubos que conectan los riñones con la vejiga",
+              "Líquido que disuelve los alimentos en el estómago"
+            ],
+            correct: 0,
+            explanation: "Los glóbulos rojos son las células más numerosas de la sangre y transportan O₂ y CO₂."
+          },
+          {
+            question: "¿Qué ocurre con tu pulso (latidos por minuto) después de hacer 20 saltos?",
+            options: [
+              "Aumenta, porque el corazón bombea más rápido para llevar más oxígeno a los músculos",
+              "Disminuye hasta casi detenerse",
+              "Se queda exactamente igual siempre",
+              "Desaparece durante una hora"
+            ],
+            correct: 0,
+            explanation: "Al hacer ejercicio, los músculos necesitan más oxígeno y nutrientes, y el corazón late más rápido."
+          },
+          {
+            question: "¿En qué dos zonas del cuerpo es muy fácil notar el pulso presionando suavemente con dos dedos?",
+            options: [
+              "En el costado del cuello o en la muñeca",
+              "En la punta del pelo o en las uñas",
+              "En la suela del zapato",
+              "En los dientes"
+            ],
+            correct: 0,
+            explanation: "En el cuello y la muñeca las arterias pasan cerca de la piel y se percibe claramente cada latido."
+          },
+          {
+            question: "¿Cuáles son los tres tipos de células que contiene la sangre?",
+            options: [
+              "Glóbulos rojos, glóbulos blancos y plaquetas",
+              "Alvéolos, bronquios y tráquea",
+              "Saliva, bilis y quimo",
+              "Riñones, uréteres y uretra"
+            ],
+            correct: 0,
+            explanation: "La sangre está compuesta por plasma y esos tres tipos de células."
+          },
+          {
+            question: "¿Qué grandes venas llevan la sangre desoxigenada de vuelta a la aurícula derecha del corazón?",
+            options: ["Las venas cavas", "Las arterias pulmonares", "Los bronquiolos", "Los uréteres"],
+            correct: 0,
+            explanation: "Las venas cavas (superior e inferior) devuelven la sangre sin oxígeno al corazón."
+          },
+          {
+            question: "¿Qué vasos llevan la sangre desde el corazón hacia los pulmones para oxigenarse?",
+            options: ["Las arterias pulmonares", "Las glándulas salivales", "El esófago", "La uretra"],
+            correct: 0,
+            explanation: "Las arterias pulmonares llevan la sangre rica en CO₂ desde el corazón hasta los pulmones."
           }
         ]
       },
@@ -569,7 +810,11 @@ window.GAME_LEVELS = [
           { left: "Venas", right: "Llevan sangre desoxigenada al corazón" },
           { left: "Arterias", right: "Transportan sangre oxigenada al cuerpo" },
           { left: "Diástole", right: "El corazón se llena de sangre" },
-          { left: "Sístole", right: "El corazón se contrae y expulsa sangre" }
+          { left: "Sístole", right: "El corazón se contrae y expulsa sangre" },
+          { left: "Plasma", right: "Líquido con agua, sales, nutrientes y desechos" },
+          { left: "Latido o pulso", right: "Golpe producido al bombear sangre el corazón" },
+          { left: "Circuito pulmonar", right: "Recorrido entre el corazón y los pulmones" },
+          { left: "Circuito sistémico", right: "Recorrido entre el corazón y todo el cuerpo" }
         ]
       },
       {
@@ -607,9 +852,9 @@ window.GAME_LEVELS = [
             explanation: "Al contraerse y mover la sangre, produce el latido o pulso."
           },
           {
-            statement: "Las venas llevan la sangre desoxigenada de vuelta al corazón.",
+            statement: "En el circuito general, las venas llevan la sangre desoxigenada de vuelta al corazón.",
             answer: true,
-            explanation: "Las arterias salen del corazón con oxígeno y las venas regresan con CO₂."
+            explanation: "Las arterias salen del corazón con oxígeno hacia el cuerpo y las venas regresan con CO₂."
           },
           {
             statement: "La sangre solo transporta oxígeno, nunca recoge sustancias de desecho.",
@@ -630,6 +875,36 @@ window.GAME_LEVELS = [
             statement: "Los glóbulos blancos nos ayudan a defendernos de las infecciones.",
             answer: true,
             explanation: "Son las células defensivas de nuestra sangre."
+          },
+          {
+            statement: "Los glóbulos rojos nos protegen contra las infecciones.",
+            answer: false,
+            explanation: "Quienes protegen contra infecciones son los glóbulos blancos; los rojos transportan O₂ y CO₂."
+          },
+          {
+            statement: "Los glóbulos blancos transportan el oxígeno por todo el cuerpo.",
+            answer: false,
+            explanation: "Esa es la función de los glóbulos rojos."
+          },
+          {
+            statement: "Las plaquetas son las células más numerosas de nuestra sangre.",
+            answer: false,
+            explanation: "Las células más numerosas de la sangre son los glóbulos rojos."
+          },
+          {
+            statement: "Cada latido del corazón combina dos movimientos: diástole y sístole.",
+            answer: true,
+            explanation: "Primero se llena (diástole) y luego se contrae para impulsar la sangre (sístole)."
+          },
+          {
+            statement: "Al hacer ejercicio físico intenso, el corazón late más despacio.",
+            answer: false,
+            explanation: "Al contrario: late más rápido para llevar más oxígeno y nutrientes a las células."
+          },
+          {
+            statement: "El aparato circulatorio es una red de vasos sanguíneos llenos de sangre bombeada por el corazón.",
+            answer: true,
+            explanation: "Lleva nutrientes, agua y oxígeno a todas las células y recoge los desechos."
           }
         ]
       }
@@ -637,7 +912,7 @@ window.GAME_LEVELS = [
   },
 
   // =========================================================================
-  // NIVEL 5 — EXPERTO: APARATO EXCRETOR Y RETO FINAL
+  // NIVEL 5 — EXPERTO: APARATO EXCRETOR, BIOLOGÍA CELULAR Y RETO FINAL
   // =========================================================================
   {
     id: 5,
@@ -648,13 +923,13 @@ window.GAME_LEVELS = [
     color: "#8338ec",
     accent: "#601ec2",
     icon: "excretory",
-    description: "Supera la prueba final sobre el aparato urinario, las glándulas sudoríparas y toda la nutrición.",
+    description: "Supera la prueba final sobre el aparato urinario, las glándulas sudoríparas y la biología del cuerpo humano.",
     trials: [
       {
         id: "L5-T1",
         type: "wordsearch",
-        title: "Sopa de Letras: Aparato Urinario y Excreción",
-        question: "Busca en esta sopa de letras 6 partes o elementos del aparato urinario y la excreción (¡pueden estar en diagonal o al revés!):",
+        title: "Sopa de Letras: Excreción y Biología",
+        question: "Busca en esta sopa de letras 6 palabras sobre el aparato excretor y la biología (¡pueden estar en diagonal o al revés!):",
         gridSize: 11,
         allowDiagonal: true,
         allowReverse: true,
@@ -669,20 +944,23 @@ window.GAME_LEVELS = [
           { word: "POROS", hint: "Aberturas de la piel por donde sale el sudor" },
           { word: "ORINA", hint: "Líquido con desechos formado en los riñones" },
           { word: "PIEL", hint: "Órgano donde se encuentran las glándulas sudoríparas" },
-          { word: "CAPILAR", hint: "Vaso sanguíneo que lleva la sangre a las glándulas sudoríparas" }
+          { word: "CAPILAR", hint: "Vaso sanguíneo que lleva la sangre a las glándulas sudoríparas" },
+          { word: "CELULA", hint: "Unidad viva más pequeña que forma nuestro cuerpo" },
+          { word: "TEJIDO", hint: "Conjunto de células del mismo tipo que realizan una función" },
+          { word: "PLASMA", hint: "Parte líquida de la sangre que filtran los riñones" }
         ]
       },
       {
         id: "L5-T2",
         type: "quiz",
-        title: "Gran Reto Final de la Nutrición",
+        title: "Gran Reto Final de Biología",
         instruction: "Nivel Experto: 12 segundos por pregunta. ¡Demuestra que lo sabes todo!",
         timePerQuestion: 12,
         pointsPerCorrect: 180,
         questionsPerRound: 5,
         questions: [
           {
-            question: "¿Qué dos elementos forman el aparato excretor según el libro?",
+            question: "¿Qué dos partes forman el aparato excretor?",
             options: [
               "El estómago y el hígado",
               "El aparato urinario y las glándulas sudoríparas",
@@ -802,14 +1080,67 @@ window.GAME_LEVELS = [
             ],
             correct: 2,
             explanation: "En la nutrición intervienen los aparatos digestivo, respiratorio, circulatorio y excretor."
+          },
+          {
+            question: "¿Qué función vital consiste en reaccionar a estímulos y responder a cambios del entorno?",
+            options: ["La función de relación", "La función de nutrición", "La función de reproducción", "La digestión"],
+            correct: 0,
+            explanation: "Las tres funciones vitales son nutrición, relación (responder a estímulos) y reproducción."
+          },
+          {
+            question: "¿Qué función vital consiste en crear nuevos seres vivos?",
+            options: ["La reproducción", "La excreción", "La respiración", "La circulación"],
+            correct: 0,
+            explanation: "La reproducción permite a los seres vivos tener descendencia."
+          },
+          {
+            question: "¿Qué tipo de tejido del cuerpo humano permite el movimiento al contraerse?",
+            options: ["Tejido muscular", "Tejido epitelial", "Tejido conectivo", "Tejido nervioso"],
+            correct: 0,
+            explanation: "El tejido muscular se contrae para generar movimiento (como el corazón o los uréteres)."
+          },
+          {
+            question: "¿Qué tipo de tejido recubre y protege el exterior del cuerpo y los órganos?",
+            options: ["Tejido epitelial", "Tejido nervioso", "Tejido muscular", "Tejido sanguíneo"],
+            correct: 0,
+            explanation: "El tejido epitelial tapiza y reviste los órganos y la piel."
+          },
+          {
+            question: "¿Qué tipo de tejido transmite impulsos e información por el cuerpo?",
+            options: ["Tejido nervioso", "Tejido epitelial", "Tejido conectivo", "Tejido muscular"],
+            correct: 0,
+            explanation: "El tejido nervioso se encarga de transmitir los impulsos nerviosos."
+          },
+          {
+            question: "¿Qué tipo de tejido une, sostiene o separa otros tejidos del cuerpo?",
+            options: ["Tejido conectivo", "Tejido epitelial", "Tejido muscular", "Tejido nervioso"],
+            correct: 0,
+            explanation: "El tejido conectivo conecta, sostiene o separa otros tejidos."
+          },
+          {
+            question: "¿Qué estructura tiene una célula vegetal que NO tiene una célula animal?",
+            options: [
+              "Pared celular rígida y cloroplastos",
+              "Núcleo",
+              "Citoplasma",
+              "Membrana celular"
+            ],
+            correct: 0,
+            explanation: "Las células vegetales tienen pared celular, cloroplastos y una gran vacuola central."
+          },
+          {
+            question: "Además de los riñones y la piel, ¿qué otros órganos eliminan un gas de desecho (CO₂) del cuerpo?",
+            options: ["Los pulmones (a través de los alvéolos)", "Las glándulas salivales", "El esófago", "Las plaquetas"],
+            correct: 0,
+            explanation: "Los pulmones expulsan el dióxido de carbono, que también es una sustancia de desecho."
           }
         ]
       },
       {
         id: "L5-T3",
         type: "match",
-        title: "Conexión Maestra de Órganos",
-        instruction: "Última prueba: une cada órgano o proceso con su función o aparato.",
+        title: "Conexión Maestra de Biología",
+        instruction: "Última prueba: une cada órgano, tejido o función vital con su descripción.",
         pointsPerPair: 130,
         pairsPerRound: 6,
         pairs: [
@@ -822,7 +1153,12 @@ window.GAME_LEVELS = [
           { left: "Uretra", right: "Lleva la orina al exterior del cuerpo" },
           { left: "Poros", right: "Por donde sale el sudor en la piel" },
           { left: "Hígado y páncreas", right: "Órganos accesorios de la digestión" },
-          { left: "Capilares sanguíneos", right: "Intercambian nutrientes, gases y desechos" }
+          { left: "Capilares sanguíneos", right: "Intercambian nutrientes, gases y desechos" },
+          { left: "Tejido muscular", right: "Permite el movimiento del cuerpo y órganos" },
+          { left: "Tejido epitelial", right: "Reviste y protege los órganos" },
+          { left: "Tejido nervioso", right: "Transmite impulsos e información" },
+          { left: "Tejido conectivo", right: "Une o separa otros tejidos" },
+          { left: "Función de relación", right: "Reaccionar a estímulos del entorno" }
         ]
       }
     ]
