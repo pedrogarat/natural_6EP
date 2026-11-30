@@ -30,6 +30,33 @@
     </div>
   </div>
 
+  <!-- Ventana flotante de PIN para acceder a un perfil guardado -->
+  <div class="ready-overlay" id="pin-overlay" hidden>
+    <div class="ready-modal pin-modal">
+      <div class="pin-modal-avatar" id="pin-modal-avatar"></div>
+      <h2 class="ready-title" id="pin-modal-title">Acceso con PIN</h2>
+      <p class="ready-desc" id="pin-modal-desc">Introduce tu PIN de 4 dígitos para continuar.</p>
+      <form id="pin-modal-form" class="pin-modal-form">
+        <input
+          type="password"
+          id="pin-modal-input"
+          class="text-input pin-input"
+          inputmode="numeric"
+          pattern="[0-9]{4}"
+          maxlength="4"
+          placeholder="••••"
+          required
+          autocomplete="off"
+        />
+        <div class="pin-error" id="pin-modal-error" hidden></div>
+        <div class="pin-modal-actions">
+          <button type="submit" class="btn-primary">Entrar 🔓</button>
+          <button type="button" class="btn-secondary" id="btn-pin-cancel">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast flotante de fase completada -->
   <div class="phase-toast" id="phase-toast" hidden>
     <span class="phase-toast-icon">🎉</span>
@@ -122,11 +149,25 @@
             type="text"
             id="input-username"
             class="text-input"
-            placeholder="Ej: Marta, Leo, Dra. Clara..."
+            placeholder="Ej: Marta, Leo, Fati..."
             maxlength="20"
             required
             autocomplete="off"
           />
+
+          <label class="form-label" for="input-pin">Crea o introduce tu PIN secreto (4 números)</label>
+          <input
+            type="password"
+            id="input-pin"
+            class="text-input pin-input"
+            inputmode="numeric"
+            pattern="[0-9]{4}"
+            maxlength="4"
+            placeholder="•••• (4 dígitos)"
+            required
+            autocomplete="off"
+          />
+          <div class="pin-error" id="auth-pin-error" hidden></div>
 
           <div class="form-label">Elige tu avatar</div>
           <div class="avatar-picker" id="avatar-picker"></div>

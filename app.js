@@ -224,13 +224,31 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "saved-user-btn";
-      btn.innerHTML = `${getAvatarSvg(u.avatar)} <span>${u.username}</span> <small class="muted">(${u.totalScore} pts)</small>`;
+      btn.innerHTML = `${getAvatarSvg(u.avatar)} <span>${u.username}</span> <small class="muted">🔒 (${u.totalScore} pts)</small>`;
       btn.addEventListener("click", () => {
         window.SFX.click();
-        loginUser(u);
+        openPinModal(u);
       });
       list.appendChild(btn);
     });
+  }
+
+  let pendingPinUser = null;
+
+  function openPinModal(user) {
+    pendingPinUser = user;
+    $("pin-modal-avatar").innerHTML = getAvatarSvg(user.avatar);
+    $("pin-modal-title").textContent = `Hola, ${user.username}`;
+    $("pin-modal-desc").textContent = "Introduce tu PIN de 4 números para continuar:";
+    $("pin-modal-input").value = "";
+    $("pin-modal-error").hidden = true;
+    $("pin-overlay").hidden = false;
+    setTimeout(() => $("pin-modal-input").focus(), 60);
+  }
+
+  function closePinModal() {
+    pendingPinUser = null;
+    $("pin-overlay").hidden = true;
   }
 
   function loginUser(user) {
@@ -1329,16 +1347,73 @@
       setTimeout(updateMusicButtons, 80);
     });
 
-    $("register-form").addEventListener("submit", e => {
+    // Solo permitir dígitos en los campos de PIN
+    ["input-pin", "pin-modal-input"].forEach(id => {
+      $(id).addEventListener("input", e => {
+        e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+      });
+    });
+
+    // Modal de PIN para perfiles guardados
+    $("btn-pin-cancel").addEventListener("click", () => {
+      window.SFX.click();
+      closePinModal();
+    });
+
+    $("pin-modal-form").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!pendingPinUser) return;
+      const entered = $("pin-modal-input").value.trim();
+      const expected = pendingPinUser.pin || "";
+      if (expected && entered !== expected) {
+        window.SFX.wrong();
+        const errEl = $("pin-modal-error");
+        errEl.textContent = "❌ PIN incorrecto. Inténtalo de nuevo.";
+        errEl.hidden = false;
+        $("pin-modal-input").value = "";
+        $("pin-modal-input").classList.remove("shake");
+        void $("pin-modal-input").offsetWidth;
+        $("pin-modal-input").classList.add("shake");
+        $("pin-modal-input").focus();
+        return;
+      }
+      // Si por alguna razón un usuario antiguo no tenía PIN, se guarda este
+      if (!expected && /^\d{4}$/.test(entered)) {
+        pendingPinUser.pin = entered;
+        state.currentUser = pendingPinUser;
+        saveCurrentUser();
+      }
+      window.SFX.correct();
+      const targetUser = pendingPinUser;
+      closePinModal();
+      loginUser(targetUser);
+    });
+
+    $("register-form").addEventListener("submit", async e => {
       e.preventDefault();
       const name = $("input-username").value.trim();
+      const pin = $("input-pin").value.trim();
+      const errEl = $("auth-pin-error");
+      errEl.hidden = true;
+
       if (!name) return;
-      window.SFX.click();
+      if (!/^\d{4}$/.test(pin)) {
+        window.SFX.wrong();
+        errEl.textContent = "⚠️ El PIN debe tener exactamente 4 números.";
+        errEl.hidden = false;
+        return;
+      }
+
+      // Refrescar lista online por si el usuario ya existe en otro dispositivo
+      await loadUsers();
       let user = findUser(name);
+
       if (!user) {
+        window.SFX.click();
         user = {
           username: name,
           avatar: state.selectedAvatar,
+          pin,
           totalScore: 0,
           maxLevel: 0,
           completedLevels: {},
@@ -1346,8 +1421,23 @@
         };
         state.users.push(user);
       } else {
+        // Usuario existente: comprobar PIN
+        if (user.pin && user.pin !== pin) {
+          window.SFX.wrong();
+          errEl.textContent = `❌ PIN incorrecto para "${user.username}". Si es tu perfil, escribe tu PIN de 4 dígitos.`;
+          errEl.hidden = false;
+          $("input-pin").value = "";
+          $("input-pin").classList.remove("shake");
+          void $("input-pin").offsetWidth;
+          $("input-pin").classList.add("shake");
+          return;
+        }
+        if (!user.pin) user.pin = pin;
         user.avatar = state.selectedAvatar;
+        window.SFX.correct();
       }
+
+      $("input-pin").value = "";
       state.currentUser = user;
       saveCurrentUser();
       loginUser(user);

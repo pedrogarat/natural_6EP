@@ -7,9 +7,24 @@
 window.StorageService = (() => {
   const STORAGE_KEY = "nutricion_game_users_v2";
   const ACTIVE_USER_KEY = "nutricion_game_active_user_v2";
+  const DEFAULT_PINS = {
+    martita: "0000",
+    fati: "1111"
+  };
 
   let db = null;
   let online = false;
+
+  function normalizeUserPin(user) {
+    if (!user) return user;
+    if (!user.pin) {
+      const key = (user.username || "").trim().toLowerCase();
+      if (DEFAULT_PINS[key]) {
+        user.pin = DEFAULT_PINS[key];
+      }
+    }
+    return user;
+  }
 
   function initFirebaseIfEnabled() {
     const cfg = window.FIREBASE_CONFIG;
@@ -73,12 +88,12 @@ window.StorageService = (() => {
     },
 
     async loadAllUsers() {
-      const local = loadLocalUsers();
+      const local = loadLocalUsers().map(normalizeUserPin);
       if (!online || !db) return local;
       try {
         const snap = await db.collection("players").orderBy("totalScore", "desc").limit(100).get();
         const remote = [];
-        snap.forEach(doc => remote.push(doc.data()));
+        snap.forEach(doc => remote.push(normalizeUserPin(doc.data())));
         saveLocalUsers(remote);
         return remote;
       } catch (err) {
@@ -88,12 +103,14 @@ window.StorageService = (() => {
     },
 
     async saveUser(user, allUsers) {
+      normalizeUserPin(user);
       saveLocalUsers(allUsers);
       if (!online || !db) return;
       try {
         await db.collection("players").doc(docId(user.username)).set({
           username: user.username,
           avatar: user.avatar,
+          pin: user.pin || "",
           totalScore: user.totalScore,
           maxLevel: user.maxLevel || 0,
           completedLevels: user.completedLevels || {},
