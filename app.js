@@ -8,9 +8,11 @@
 
 (() => {
   const MATCH_COLORS = ["#2ec4b6", "#ff9f1c", "#3a86ff", "#ef476f", "#8338ec", "#10b981"];
+  const LANG_KEY = "nutricion_game_lang_v1";
 
   // Estado global de la aplicación
   const state = {
+    lang: "es",
     users: [],
     currentUser: null,
     selectedAvatar: "astro",
@@ -24,6 +26,134 @@
     resizeHandler: null,
     pointerUpHandler: null
   };
+
+  function t() {
+    return window.I18N[state.lang] || window.I18N.es;
+  }
+
+  function getLevels() {
+    return state.lang === "en" && window.GAME_LEVELS_EN ? window.GAME_LEVELS_EN : window.GAME_LEVELS;
+  }
+
+  function setLanguage(lang) {
+    state.lang = lang === "en" ? "en" : "es";
+    try {
+      localStorage.setItem(LANG_KEY, state.lang);
+    } catch {}
+    document.documentElement.lang = state.lang;
+    applyLanguageToUI();
+
+    // Refrescar pantalla activa si corresponde
+    if (!$("screen-map").hidden) {
+      renderMapScreen();
+    } else if (!$("screen-ranking").hidden) {
+      renderRankingScreen();
+    } else if (!$("screen-game").hidden) {
+      renderCurrentTrial();
+    } else if (!$("screen-auth").hidden) {
+      initAvatarPicker();
+      renderSavedUsers();
+    }
+  }
+
+  function applyLanguageToUI() {
+    const L = t();
+    document.title = L.pageTitle;
+
+    // Topbar
+    const bt = document.querySelector(".brand-title");
+    const bs = document.querySelector(".brand-sub");
+    if (bt) bt.textContent = L.brandTitle;
+    if (bs) bs.textContent = L.brandSub;
+    const sl = document.querySelector(".score-pill .stat-label");
+    if (sl) sl.textContent = L.points;
+    const cl = document.querySelector("#hud-combo-pill span");
+    if (cl) cl.textContent = L.streak;
+    if ($("nav-levels-text")) $("nav-levels-text").textContent = L.navLevels;
+    if ($("nav-ranking-text")) $("nav-ranking-text").textContent = L.navRanking;
+
+    // Botones de idioma
+    if ($("btn-lang-es")) $("btn-lang-es").classList.toggle("active", state.lang === "es");
+    if ($("btn-lang-en")) $("btn-lang-en").classList.toggle("active", state.lang === "en");
+    if ($("btn-lang-toggle")) {
+      $("btn-lang-toggle").innerHTML = state.lang === "en" ? "🇬🇧 <span>EN</span>" : "🇪🇸 <span>ES</span>";
+    }
+
+    // Splash
+    if ($("splash-badge-retro")) $("splash-badge-retro").textContent = L.splashBadge;
+    if ($("splash-title")) $("splash-title").textContent = L.splashTitle;
+    if ($("splash-subtitle")) $("splash-subtitle").innerHTML = L.splashSubtitle;
+    if ($("btn-splash-start")) $("btn-splash-start").textContent = L.splashStart;
+    if ($("splash-features")) {
+      $("splash-features").innerHTML = `
+        <span>${L.featQuiz}</span>
+        <span>${L.featWordsearch}</span>
+        <span>${L.featTF}</span>
+        <span>${L.featMatch}</span>
+      `;
+    }
+    updateMusicButtons();
+
+    // Auth
+    const authH1 = document.querySelector("#screen-auth h1");
+    if (authH1) authH1.textContent = L.brandTitle;
+    const authSub = document.querySelector(".auth-subtitle");
+    if (authSub) authSub.innerHTML = L.authSubtitle;
+    const lblUser = document.querySelector('label[for="input-username"]');
+    if (lblUser) lblUser.textContent = L.labelUsername;
+    if ($("input-username")) $("input-username").placeholder = L.placeholderUsername;
+    const lblPin = document.querySelector('label[for="input-pin"]');
+    if (lblPin) lblPin.textContent = L.labelPin;
+    if ($("input-pin")) $("input-pin").placeholder = L.placeholderPin;
+    const authFormDivs = document.querySelectorAll("#register-form > .form-label");
+    authFormDivs.forEach(el => {
+      if (el.tagName === "DIV") el.textContent = L.labelAvatar;
+    });
+    const btnStartAuth = document.querySelector("#register-form button[type='submit']");
+    if (btnStartAuth) btnStartAuth.textContent = L.btnStartAuth;
+    const savedTitle = document.querySelector(".saved-users-title");
+    if (savedTitle) savedTitle.textContent = L.savedUsersTitle;
+
+    // PIN modal
+    const pinSubmit = document.querySelector("#pin-modal-form button[type='submit']");
+    if (pinSubmit) pinSubmit.textContent = L.pinEnter;
+    if ($("btn-pin-cancel")) $("btn-pin-cancel").textContent = L.pinCancel;
+
+    // Ready modal
+    const readyTitle = document.querySelector(".ready-title");
+    if (readyTitle) readyTitle.textContent = L.readyTitle;
+    if ($("btn-ready-skip")) $("btn-ready-skip").textContent = L.readySkip;
+
+    // Map
+    const mapH2 = document.querySelector("#screen-map .map-header h2");
+    if (mapH2) mapH2.textContent = L.mapTitle;
+    const mapP = document.querySelector("#screen-map .map-header p");
+    if (mapP) mapP.textContent = L.mapSubtitle;
+    if ($("btn-open-ranking-from-map")) $("btn-open-ranking-from-map").textContent = L.btnViewRanking;
+    if ($("btn-exit-level")) $("btn-exit-level").textContent = L.btnExitMap;
+
+    // Complete screen labels
+    const cLabels = document.querySelectorAll(".c-stat-label");
+    if (cLabels.length >= 3) {
+      cLabels[0].textContent = L.statLevelPts;
+      cLabels[1].textContent = L.statTotalPts;
+      cLabels[2].textContent = L.statAccuracy;
+    }
+    if ($("btn-complete-map")) $("btn-complete-map").textContent = L.btnBackMap;
+    if ($("btn-complete-ranking")) $("btn-complete-ranking").textContent = L.btnViewRanking;
+
+    // Ranking static
+    const rkSub = document.querySelector("#screen-ranking .ranking-header p");
+    if (rkSub) rkSub.textContent = L.rankingSub;
+    if ($("btn-ranking-back")) $("btn-ranking-back").textContent = L.btnRankingBack;
+    const ths = document.querySelectorAll(".ranking-table thead th");
+    if (ths.length >= 4) {
+      ths[0].textContent = L.thPos;
+      ths[1].textContent = L.thPlayer;
+      ths[2].textContent = L.thMaxLevel;
+      ths[3].textContent = L.thPoints;
+    }
+  }
 
   // =========================================================================
   // PERSISTENCIA HÍBRIDA (Firebase Firestore + fallback localStorage)
@@ -182,6 +312,25 @@
   // =========================================================================
   // PANTALLA DE REGISTRO / LOGIN
   // =========================================================================
+  function initAvatarPicker() {
+    const picker = $("avatar-picker");
+    const L = t();
+    picker.innerHTML = "";
+    window.SVG_GRAPHICS.avatars.forEach(av => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `avatar-option ${av.id === state.selectedAvatar ? "selected" : ""}`;
+      btn.innerHTML = `${av.svg}<span>${(L.avatarNames && L.avatarNames[av.id]) || av.name}</span>`;
+      btn.addEventListener("click", () => {
+        window.SFX.click();
+        state.selectedAvatar = av.id;
+        picker.querySelectorAll(".avatar-option").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+      });
+      picker.appendChild(btn);
+    });
+  }
+
   function initAuthScreen() {
     $("splash-mascot").innerHTML = window.SVG_GRAPHICS.mascot;
     $("splash-floating-icons").innerHTML = Object.values(window.SVG_GRAPHICS.levelIcons)
@@ -191,22 +340,7 @@
     $("brand-icon").innerHTML = window.SVG_GRAPHICS.mascot;
     $("ranking-trophy").innerHTML = window.SVG_GRAPHICS.trophy;
 
-    const picker = $("avatar-picker");
-    picker.innerHTML = "";
-    window.SVG_GRAPHICS.avatars.forEach(av => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `avatar-option ${av.id === state.selectedAvatar ? "selected" : ""}`;
-      btn.innerHTML = `${av.svg}<span>${av.name}</span>`;
-      btn.addEventListener("click", () => {
-        window.SFX.click();
-        state.selectedAvatar = av.id;
-        picker.querySelectorAll(".avatar-option").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-      });
-      picker.appendChild(btn);
-    });
-
+    initAvatarPicker();
     renderSavedUsers();
   }
 
@@ -236,10 +370,11 @@
   let pendingPinUser = null;
 
   function openPinModal(user) {
+    const L = t();
     pendingPinUser = user;
     $("pin-modal-avatar").innerHTML = getAvatarSvg(user.avatar);
-    $("pin-modal-title").textContent = `Hola, ${user.username}`;
-    $("pin-modal-desc").textContent = "Introduce tu PIN de 4 números para continuar:";
+    $("pin-modal-title").textContent = L.pinHello(user.username);
+    $("pin-modal-desc").textContent = L.pinDesc;
     $("pin-modal-input").value = "";
     $("pin-modal-error").hidden = true;
     $("pin-overlay").hidden = false;
@@ -265,7 +400,8 @@
     showScreen("screen-map");
     updateHUD();
 
-    const levels = window.GAME_LEVELS;
+    const L = t();
+    const levels = getLevels();
     const unlockedUpTo = Math.min(5, (state.currentUser.maxLevel || 0) + 1);
 
     // 1) Dibujar barra de ruta SVG lineal (Niveles 1 -> 5)
@@ -286,7 +422,7 @@
         <g>
           <circle cx="${xs[i]}" cy="42" r="22" fill="${fill}" stroke="#fff" stroke-width="4"/>
           <text x="${xs[i]}" y="48" text-anchor="middle" fill="#fff" font-weight="800" font-size="16" font-family="Arial">${done ? "✓" : lv.id}</text>
-          <text x="${xs[i]}" y="82" text-anchor="middle" fill="#475569" font-weight="700" font-size="12" font-family="Arial">Nivel ${lv.id}</text>
+          <text x="${xs[i]}" y="82" text-anchor="middle" fill="#475569" font-weight="700" font-size="12" font-family="Arial">${L.levelWord} ${lv.id}</text>
         </g>`;
     });
     $("linear-progress-svg").innerHTML = `<svg viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">${pathLines}${nodes}</svg>`;
@@ -294,12 +430,7 @@
     // 2) Tarjetas de los 5 niveles
     const grid = $("levels-grid");
     grid.innerHTML = "";
-    const typeLabels = {
-      quiz: "⏱️ Test",
-      wordsearch: "🔎 Sopa",
-      truefalse: "✅ V/F",
-      match: "🔗 Relaciona"
-    };
+    const typeLabels = L.typeLabels;
 
     levels.forEach((lv, idx) => {
       const isUnlocked = lv.id <= unlockedUpTo;
@@ -308,7 +439,7 @@
       card.className = `level-card ${isUnlocked ? "unlocked" : "locked"} ${stars > 0 ? "completed" : ""}`;
 
       const starsHtml = [1, 2, 3].map(s => window.SVG_GRAPHICS.star(s <= stars)).join("");
-      const trialsHtml = lv.trials.map(t => `<span class="trial-pill">${typeLabels[t.type]}</span>`).join("");
+      const trialsHtml = lv.trials.map(tr => `<span class="trial-pill">${typeLabels[tr.type]}</span>`).join("");
 
       card.innerHTML = `
         <div class="level-card-top">
@@ -316,7 +447,7 @@
           <div>
             <div class="level-badge-row">
               <span class="diff-pill" style="background:${lv.color}">${lv.difficulty}</span>
-              <span class="muted" style="font-size:0.78rem;font-weight:700;">Nivel ${lv.id}/5</span>
+              <span class="muted" style="font-size:0.78rem;font-weight:700;">${L.levelWord} ${lv.id}/5</span>
             </div>
             <h3 class="level-title">${lv.title}</h3>
           </div>
@@ -324,9 +455,9 @@
         <p class="level-desc">${lv.description}</p>
         <div class="trial-pills">${trialsHtml}</div>
         <div class="level-footer">
-          <div class="stars-row" title="Estrellas conseguidas">${starsHtml}</div>
+          <div class="stars-row">${starsHtml}</div>
           <button class="btn-primary btn-sm" ${isUnlocked ? "" : "disabled"}>
-            ${!isUnlocked ? "🔒 Bloqueado" : stars > 0 ? "Rejugar" : "Jugar →"}
+            ${!isUnlocked ? L.btnLocked : stars > 0 ? L.btnReplay : L.btnPlay}
           </button>
         </div>
       `;
@@ -354,6 +485,7 @@
 
   function showReadyCountdown(trial, onStart) {
     cancelReadyModal();
+    const L = t();
     const overlay = $("ready-overlay");
     const numEl = $("ready-number");
     const ringEl = $("ready-ring-fg");
@@ -362,8 +494,8 @@
     const skipBtn = $("btn-ready-skip");
     const circ = 2 * Math.PI * 50;
 
-    tagEl.textContent = trial.type === "quiz" ? "⏱️ TEST CONTRARRELOJ" : "⏱️ VERDADERO O FALSO";
-    descEl.textContent = `${trial.title} · ${trial.timePerQuestion}s por pregunta`;
+    tagEl.textContent = trial.type === "quiz" ? L.readyQuizTag : L.readyTFTag;
+    descEl.textContent = L.readyDesc(trial.title, trial.timePerQuestion);
     overlay.hidden = false;
 
     let count = 5;
@@ -378,7 +510,7 @@
     }
 
     function paintStep() {
-      numEl.textContent = count > 0 ? count : "¡YA!";
+      numEl.textContent = count > 0 ? count : L.readyGo;
       numEl.classList.remove("pulse");
       void numEl.offsetWidth;
       numEl.classList.add("pulse");
@@ -438,7 +570,7 @@
     state.streak = 0;
     updateHUD();
     showScreen("screen-game");
-    const level = window.GAME_LEVELS[levelIdx];
+    const level = getLevels()[levelIdx];
     window.SFX.setTrack(`level${level.id}`);
     renderCurrentTrial();
   }
@@ -448,12 +580,13 @@
     cancelReadyModal();
     detachResizeHandler();
 
-    const level = window.GAME_LEVELS[state.currentLevelIdx];
+    const L = t();
+    const level = getLevels()[state.currentLevelIdx];
     const trial = level.trials[state.currentTrialIdx];
 
-    $("game-level-tag").textContent = `Nivel ${level.id}: ${level.title}`;
+    $("game-level-tag").textContent = `${L.levelWord} ${level.id}: ${level.title}`;
     $("game-level-tag").style.background = level.color;
-    $("game-trial-tag").textContent = `Prueba ${state.currentTrialIdx + 1} de ${level.trials.length}`;
+    $("game-trial-tag").textContent = L.trialOf(state.currentTrialIdx + 1, level.trials.length);
 
     const dots = $("game-trial-dots");
     dots.innerHTML = level.trials
@@ -461,10 +594,10 @@
       .join("");
 
     if (trial.type === "quiz") {
-      $("game-stage").innerHTML = `<div style="text-align:center;padding:60px 16px;" class="muted">Preparando prueba...</div>`;
+      $("game-stage").innerHTML = `<div style="text-align:center;padding:60px 16px;" class="muted">${L.preparing}</div>`;
       showReadyCountdown(trial, () => renderQuizTrial(trial));
     } else if (trial.type === "truefalse") {
-      $("game-stage").innerHTML = `<div style="text-align:center;padding:60px 16px;" class="muted">Preparando prueba...</div>`;
+      $("game-stage").innerHTML = `<div style="text-align:center;padding:60px 16px;" class="muted">${L.preparing}</div>`;
       showReadyCountdown(trial, () => renderTrueFalseTrial(trial));
     } else if (trial.type === "wordsearch") {
       renderWordSearchTrial(trial);
@@ -474,10 +607,11 @@
   }
 
   function advanceTrial() {
-    const level = window.GAME_LEVELS[state.currentLevelIdx];
+    const L = t();
+    const level = getLevels()[state.currentLevelIdx];
     if (state.currentTrialIdx + 1 < level.trials.length) {
       window.SFX.trialComplete();
-      showPhaseToast(`¡Fase ${state.currentTrialIdx + 1} completada!`);
+      showPhaseToast(L.phaseDone(state.currentTrialIdx + 1));
       state.currentTrialIdx++;
       setTimeout(() => {
         renderCurrentTrial();
@@ -495,7 +629,9 @@
     launchConfetti();
     setTimeout(launchConfetti, 550);
 
-    const level = window.GAME_LEVELS[state.currentLevelIdx];
+    const L = t();
+    const levels = getLevels();
+    const level = levels[state.currentLevelIdx];
     const accuracy = state.levelAttempts > 0 ? Math.round((state.levelCorrect / state.levelAttempts) * 100) : 100;
     const stars = accuracy >= 85 ? 3 : accuracy >= 60 ? 2 : 1;
 
@@ -512,17 +648,17 @@
 
     showScreen("screen-level-complete");
     $("complete-badge").innerHTML = level.id === 5 ? window.SVG_GRAPHICS.trophy : window.SVG_GRAPHICS.levelIcons[level.icon];
-    $("complete-title").textContent = level.id === 5 ? "🎉 ¡Has completado toda la Aventura!" : `¡Nivel ${level.id} Completado!`;
-    $("complete-subtitle").textContent = `Bonus de nivel incluido: +${levelBonus} pts. ¡Gran trabajo, ${state.currentUser.username}!`;
+    $("complete-title").textContent = level.id === 5 ? L.completeAllTitle : L.completeLevelTitle(level.id);
+    $("complete-subtitle").textContent = L.completeSub(levelBonus, state.currentUser.username);
     $("complete-stars").innerHTML = [1, 2, 3].map(s => window.SVG_GRAPHICS.star(s <= stars)).join("");
     animateCounter($("complete-level-points"), state.levelScore, "+");
     $("complete-total-points").textContent = state.currentUser.totalScore;
     $("complete-accuracy").textContent = `${accuracy}%`;
 
     const nextBtn = $("btn-next-level");
-    if (state.currentLevelIdx + 1 < window.GAME_LEVELS.length) {
+    if (state.currentLevelIdx + 1 < levels.length) {
       nextBtn.hidden = false;
-      nextBtn.textContent = `Siguiente Nivel (${level.id + 1}/5) →`;
+      nextBtn.textContent = L.btnNextLevel(level.id + 1);
       nextBtn.onclick = () => {
         window.SFX.click();
         startLevel(state.currentLevelIdx + 1);
@@ -597,6 +733,7 @@
     let qIdx = 0;
 
     function showQuestion() {
+      const L = t();
       const q = roundQuestions[qIdx];
       const stage = $("game-stage");
       const letters = ["A", "B", "C", "D"];
@@ -609,7 +746,7 @@
           </div>
           ${createTimerHtml(trial.timePerQuestion)}
         </div>
-        <div class="q-counter">Pregunta ${qIdx + 1} de ${roundQuestions.length}</div>
+        <div class="q-counter">${L.questionOf(qIdx + 1, roundQuestions.length)}</div>
         <p class="q-prompt">${q.question}</p>
         <div class="options-grid" id="quiz-options">
           ${q.options
@@ -661,11 +798,11 @@
         fb.innerHTML = `
           <div class="feedback-banner ${isCorrect ? "ok" : "bad"}">
             <div>
-              <strong>${isCorrect ? "¡Correcto!" : chosenIdx === -1 ? "⏰ ¡Se acabó el tiempo!" : "¡Casi!"}</strong>
+              <strong>${isCorrect ? L.fbCorrect : chosenIdx === -1 ? L.fbTimeout : L.fbAlmost}</strong>
               <div>${q.explanation}</div>
             </div>
             <button class="btn-primary btn-sm" id="btn-quiz-next">
-              ${qIdx + 1 < roundQuestions.length ? "Siguiente →" : "Continuar →"}
+              ${qIdx + 1 < roundQuestions.length ? L.btnNext : L.btnContinue}
             </button>
           </div>
         `;
@@ -696,6 +833,7 @@
     let qIdx = 0;
 
     function showStatement() {
+      const L = t();
       const q = roundQuestions[qIdx];
       const stage = $("game-stage");
 
@@ -707,11 +845,11 @@
           </div>
           ${createTimerHtml(trial.timePerQuestion)}
         </div>
-        <div class="q-counter">Afirmación ${qIdx + 1} de ${roundQuestions.length}</div>
+        <div class="q-counter">${L.statementOf(qIdx + 1, roundQuestions.length)}</div>
         <p class="q-prompt" style="text-align:center;max-width:680px;margin:10px auto 26px;">“${q.statement}”</p>
         <div class="tf-grid">
-          <button class="tf-btn true-btn" data-val="true">✔ VERDADERO</button>
-          <button class="tf-btn false-btn" data-val="false">✖ FALSO</button>
+          <button class="tf-btn true-btn" data-val="true">${L.btnTrue}</button>
+          <button class="tf-btn false-btn" data-val="false">${L.btnFalse}</button>
         </div>
         <div id="tf-feedback"></div>
       `;
@@ -750,11 +888,11 @@
         $("tf-feedback").innerHTML = `
           <div class="feedback-banner ${isCorrect ? "ok" : "bad"}">
             <div>
-              <strong>${isCorrect ? "¡Exacto!" : choice === null ? "⏰ ¡Tiempo agotado!" : "¡Oops!"}</strong>
+              <strong>${isCorrect ? L.fbExact : choice === null ? L.fbTimeout : L.fbOops}</strong>
               <div>${q.explanation}</div>
             </div>
             <button class="btn-primary btn-sm" id="btn-tf-next">
-              ${qIdx + 1 < roundQuestions.length ? "Siguiente →" : "Continuar →"}
+              ${qIdx + 1 < roundQuestions.length ? L.btnNext : L.btnContinue}
             </button>
           </div>
         `;
@@ -858,7 +996,7 @@
       }
     }
 
-    const alphabet = "ABCDEEFGHIIJLMNÑNOOPQRSTUVZ";
+    const alphabet = state.lang === "en" ? "ABCDEEFGHIIJLMNOOPQRSTUVZ" : "ABCDEEFGHIIJLMNÑNOOPQRSTUVZ";
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
         if (grid[r][c] === "") {
@@ -898,13 +1036,11 @@
         </div>
 
         <aside class="ws-sidebar">
-          <h4>Palabras por encontrar</h4>
+          <h4>${t().wsWordsTitle}</h4>
           <div class="ws-word-list" id="ws-word-list"></div>
-          <p class="ws-help">
-            💡 <strong>Cómo jugar:</strong> Arrastra desde la primera letra hasta la última (o pulsa la primera y luego la última). ¡Las palabras pueden ser horizontales, verticales o diagonales y cruzarse!
-          </p>
+          <p class="ws-help">${t().wsHelp}</p>
           <div id="ws-done-action" style="margin-top:14px;" hidden>
-            <button class="btn-primary" style="width:100%;" id="btn-ws-continue">¡Todas encontradas! Continuar →</button>
+            <button class="btn-primary" style="width:100%;" id="btn-ws-continue">${t().wsAllFound}</button>
           </div>
         </aside>
       </div>
@@ -1146,7 +1282,7 @@
       </div>
 
       <div id="match-done" style="margin-top:20px;text-align:center;" hidden>
-        <button class="btn-primary btn-lg" id="btn-match-continue">¡Conexiones completas! Continuar →</button>
+        <button class="btn-primary btn-lg" id="btn-match-continue">${t().matchDone}</button>
       </div>
     `;
 
@@ -1244,15 +1380,10 @@
     showScreen("screen-ranking");
     await loadUsers();
 
-    const badge = $("ranking-mode-badge");
-    if (badge) {
-      if (window.StorageService.isOnline()) {
-        badge.textContent = "🌐 Ranking Online";
-        badge.classList.add("online");
-      } else {
-        badge.textContent = "💾 Modo Local";
-        badge.classList.remove("online");
-      }
+    const L = t();
+    const rkH2 = document.querySelector("#screen-ranking .ranking-header h2");
+    if (rkH2) {
+      rkH2.innerHTML = `${L.rankingTitle} <span class="mode-badge ${window.StorageService.isOnline() ? "online" : ""}" id="ranking-mode-badge">${window.StorageService.isOnline() ? L.modeOnline : L.modeLocal}</span>`;
     }
 
     const sorted = [...state.users].sort((a, b) => b.totalScore - a.totalScore);
@@ -1261,7 +1392,7 @@
     const tbody = $("ranking-tbody");
 
     if (sorted.length === 0) {
-      podium.innerHTML = `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px 0;">¡Aún no hay jugadores en el ranking! Sé el primero en conseguir puntos.</div>`;
+      podium.innerHTML = `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px 0;">${L.rankingEmpty}</div>`;
       tbody.innerHTML = "";
       return;
     }
@@ -1278,7 +1409,7 @@
         <div class="podium-avatar">${getAvatarSvg(player.avatar)}</div>
         <div class="podium-name">${player.username}</div>
         <div class="podium-score">${player.totalScore} pts</div>
-        <div class="muted" style="font-size:0.78rem;">Nivel máx. ${player.maxLevel || 0}/5</div>
+        <div class="muted" style="font-size:0.78rem;">${L.maxLevelShort(player.maxLevel || 0)}</div>
       `;
       podium.appendChild(slot);
     });
@@ -1293,10 +1424,10 @@
             <td>
               <div class="rank-player-cell">
                 ${getAvatarSvg(u.avatar)}
-                <span>${u.username} ${isMe ? "(Tú)" : ""}</span>
+                <span>${u.username} ${isMe ? L.youTag : ""}</span>
               </div>
             </td>
-            <td>Nivel ${u.maxLevel || 0} / 5</td>
+            <td>${L.levelWord} ${u.maxLevel || 0} / 5</td>
             <td><strong>${u.totalScore} pts</strong></td>
           </tr>`;
       })
@@ -1307,14 +1438,28 @@
   // EVENTOS GLOBALES E INICIO
   // =========================================================================
   function updateMusicButtons() {
+    const L = t();
     const playing = window.SFX.isMusicPlaying();
     const splashBtn = $("btn-splash-music");
     const topBtn = $("btn-toggle-music");
-    if (splashBtn) splashBtn.textContent = playing ? "🎵 Música 8-bits: ON" : "🔊 Toca aquí para activar música 8-bits";
+    if (splashBtn) splashBtn.textContent = playing ? L.musicOn : L.musicOff;
     if (topBtn) topBtn.textContent = playing ? "🎵" : "🔇";
   }
 
   function bindEvents() {
+    // Selector de idioma (Splash + barra superior)
+    $("btn-lang-es").addEventListener("click", () => {
+      window.SFX.click();
+      setLanguage("es");
+    });
+    $("btn-lang-en").addEventListener("click", () => {
+      window.SFX.click();
+      setLanguage("en");
+    });
+    $("btn-lang-toggle").addEventListener("click", () => {
+      window.SFX.click();
+      setLanguage(state.lang === "es" ? "en" : "es");
+    });
     // Desbloquear audio 8-bits automáticamente en el primer gesto del usuario (clic, toque o tecla)
     const unlockOnce = e => {
       if (e.target && e.target.closest && (e.target.closest("#btn-splash-music") || e.target.closest("#btn-toggle-music") || e.target.closest("#btn-toggle-sound"))) {
@@ -1368,7 +1513,7 @@
       if (expected && entered !== expected) {
         window.SFX.wrong();
         const errEl = $("pin-modal-error");
-        errEl.textContent = "❌ PIN incorrecto. Inténtalo de nuevo.";
+        errEl.textContent = t().pinErrWrong;
         errEl.hidden = false;
         $("pin-modal-input").value = "";
         $("pin-modal-input").classList.remove("shake");
@@ -1399,7 +1544,7 @@
       if (!name) return;
       if (!/^\d{4}$/.test(pin)) {
         window.SFX.wrong();
-        errEl.textContent = "⚠️ El PIN debe tener exactamente 4 números.";
+        errEl.textContent = t().pinErr4;
         errEl.hidden = false;
         return;
       }
@@ -1424,7 +1569,7 @@
         // Usuario existente: comprobar PIN
         if (user.pin && user.pin !== pin) {
           window.SFX.wrong();
-          errEl.textContent = `❌ PIN incorrecto para "${user.username}". Si es tu perfil, escribe tu PIN de 4 dígitos.`;
+          errEl.textContent = t().pinErrUser(user.username);
           errEl.hidden = false;
           $("input-pin").value = "";
           $("input-pin").classList.remove("shake");
@@ -1488,10 +1633,17 @@
   }
 
   async function bootstrap() {
+    try {
+      const savedLang = localStorage.getItem(LANG_KEY);
+      if (savedLang === "en" || savedLang === "es") state.lang = savedLang;
+    } catch {}
+    document.documentElement.lang = state.lang;
+
     window.StorageService.init();
     await loadUsers();
     initAuthScreen();
     bindEvents();
+    applyLanguageToUI();
 
     // Mostrar pantalla de inicio con música 8-bits
     showScreen("screen-splash");

@@ -85,8 +85,9 @@
     </div>
 
     <div class="topbar-actions">
-      <button class="btn-icon" id="btn-nav-map" title="Mapa de niveles">🗺️ <span>Niveles</span></button>
-      <button class="btn-icon" id="btn-nav-ranking" title="Ranking de puntos">🏆 <span>Ranking</span></button>
+      <button class="btn-icon" id="btn-lang-toggle" title="Cambiar idioma / Switch language">🇪🇸 <span>ES</span></button>
+      <button class="btn-icon" id="btn-nav-map" title="Mapa de niveles">🗺️ <span id="nav-levels-text">Niveles</span></button>
+      <button class="btn-icon" id="btn-nav-ranking" title="Ranking de puntos">🏆 <span id="nav-ranking-text">Ranking</span></button>
       <button class="btn-icon" id="btn-toggle-music" title="Música 8-bits">🎵</button>
       <button class="btn-icon" id="btn-toggle-sound" title="Activar/Desactivar sonido">🔊</button>
       <button class="user-chip" id="btn-switch-user" title="Cambiar jugador">
@@ -102,11 +103,15 @@
     <!-- =================================================================== -->
     <section class="screen" id="screen-splash">
       <div class="splash-card">
+        <div class="lang-switch-bar" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-pill active" id="btn-lang-es" data-lang="es">🇪🇸 Español</button>
+          <button type="button" class="lang-pill" id="btn-lang-en" data-lang="en">🇬🇧 English</button>
+        </div>
         <div class="splash-floating-icons" id="splash-floating-icons" aria-hidden="true"></div>
-        <div class="splash-badge-retro">★ CIENCIAS NATURALES · 6º EP ★</div>
+        <div class="splash-badge-retro" id="splash-badge-retro">★ CIENCIAS NATURALES · 6º EP ★</div>
         <div class="splash-mascot" id="splash-mascot"></div>
-        <h1 class="splash-title">Aventura de la Nutrición</h1>
-        <p class="splash-subtitle">
+        <h1 class="splash-title" id="splash-title">Aventura de la Nutrición</h1>
+        <p class="splash-subtitle" id="splash-subtitle">
           ¡5 niveles, 4 tipos de pruebas, gráficos interactivos y ranking online!<br>
           ¿Listo para convertirte en Maestro Científico?
         </p>
@@ -120,7 +125,7 @@
           </button>
         </div>
 
-        <div class="splash-features">
+        <div class="splash-features" id="splash-features">
           <span>⏱️ Test con tiempo</span>
           <span>🔎 Sopa de letras</span>
           <span>✅ Verdadero o Falso</span>
@@ -314,7 +319,9 @@
 
   <script src="config/firebase-config.js"></script>
   <script src="services/storage.js"></script>
+  <script src="data/i18n.js"></script>
   <script src="data/levels.js"></script>
+  <script src="data/levels-en.js"></script>
   <script src="svg/graphics.js"></script>
   <script src="audio/sfx.js"></script>
   <script src="app.js"></script>
