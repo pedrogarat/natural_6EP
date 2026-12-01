@@ -23,6 +23,19 @@ window.StorageService = (() => {
         user.pin = DEFAULT_PINS[key];
       }
     }
+    const completedCount = Object.keys(user.completedLevels || {}).length;
+    if (typeof user.gamesPlayed !== "number") {
+      user.gamesPlayed = completedCount;
+    }
+    if (typeof user.bestLevelScore !== "number") {
+      user.bestLevelScore = 0;
+    }
+    if (typeof user.totalCorrect !== "number") {
+      user.totalCorrect = 0;
+    }
+    if (typeof user.totalAttempts !== "number") {
+      user.totalAttempts = 0;
+    }
     return user;
   }
 
@@ -114,6 +127,10 @@ window.StorageService = (() => {
           totalScore: user.totalScore,
           maxLevel: user.maxLevel || 0,
           completedLevels: user.completedLevels || {},
+          gamesPlayed: user.gamesPlayed || 0,
+          bestLevelScore: user.bestLevelScore || 0,
+          totalCorrect: user.totalCorrect || 0,
+          totalAttempts: user.totalAttempts || 0,
           updatedAt: Date.now()
         }, { merge: true });
       } catch (err) {

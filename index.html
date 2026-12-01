@@ -302,7 +302,15 @@
           <button class="btn-secondary btn-sm" id="btn-ranking-back">← Volver al Mapa</button>
         </div>
 
+        <div class="ranking-my-summary" id="ranking-my-summary" hidden></div>
+
         <div class="podium" id="ranking-podium"></div>
+
+        <div class="ranking-sort-bar" id="ranking-sort-bar">
+          <button type="button" class="sort-pill active" data-sort="points" id="btn-sort-points">🏆 Puntos</button>
+          <button type="button" class="sort-pill" data-sort="avg" id="btn-sort-avg">📊 Media</button>
+          <button type="button" class="sort-pill" data-sort="accuracy" id="btn-sort-accuracy">🎯 Aciertos</button>
+        </div>
 
         <div class="ranking-table-wrap">
           <table class="ranking-table">
@@ -310,7 +318,11 @@
               <tr>
                 <th>Pos.</th>
                 <th>Jugador</th>
-                <th>Nivel máx.</th>
+                <th>Nivel / ⭐</th>
+                <th>Partidas</th>
+                <th>Media</th>
+                <th>Récord</th>
+                <th>Aciertos</th>
                 <th>Puntos</th>
               </tr>
             </thead>

@@ -13,6 +13,7 @@
   // Estado global de la aplicación
   const state = {
     lang: "es",
+    rankingSort: "points",
     users: [],
     currentUser: null,
     selectedAvatar: "astro",
@@ -147,12 +148,19 @@
     const rkSub = document.querySelector("#screen-ranking .ranking-header p");
     if (rkSub) rkSub.textContent = L.rankingSub;
     if ($("btn-ranking-back")) $("btn-ranking-back").textContent = L.btnRankingBack;
+    if ($("btn-sort-points")) $("btn-sort-points").textContent = L.sortByPoints;
+    if ($("btn-sort-avg")) $("btn-sort-avg").textContent = L.sortByAvg;
+    if ($("btn-sort-accuracy")) $("btn-sort-accuracy").textContent = L.sortByAccuracy;
     const ths = document.querySelectorAll(".ranking-table thead th");
-    if (ths.length >= 4) {
+    if (ths.length >= 8) {
       ths[0].textContent = L.thPos;
       ths[1].textContent = L.thPlayer;
       ths[2].textContent = L.thMaxLevel;
-      ths[3].textContent = L.thPoints;
+      ths[3].textContent = L.thGames;
+      ths[4].textContent = L.thAvg;
+      ths[5].textContent = L.thBest;
+      ths[6].textContent = L.thAccuracy;
+      ths[7].textContent = L.thPoints;
     }
   }
 
@@ -644,6 +652,10 @@
     if (!state.currentUser.completedLevels) state.currentUser.completedLevels = {};
     state.currentUser.completedLevels[level.id] = Math.max(state.currentUser.completedLevels[level.id] || 0, stars);
     state.currentUser.maxLevel = Math.max(state.currentUser.maxLevel || 0, level.id);
+    state.currentUser.gamesPlayed = (state.currentUser.gamesPlayed || 0) + 1;
+    state.currentUser.bestLevelScore = Math.max(state.currentUser.bestLevelScore || 0, state.levelScore);
+    state.currentUser.totalCorrect = (state.currentUser.totalCorrect || 0) + state.levelCorrect;
+    state.currentUser.totalAttempts = (state.currentUser.totalAttempts || 0) + state.levelAttempts;
     saveCurrentUser();
     updateHUD();
 
@@ -1377,6 +1389,117 @@
   // =========================================================================
   // PANTALLA DE RANKING DE PUNTOS (ONLINE FIREBASE O LOCAL)
   // =========================================================================
+  function computePlayerStats(u) {
+    const completed = u.completedLevels || {};
+    const totalStars = Object.values(completed).reduce((acc, s) => acc + (Number(s) || 0), 0);
+    const gamesPlayed = Math.max(u.gamesPlayed || 0, Object.keys(completed).length);
+    const avgScore = gamesPlayed > 0 ? Math.round((u.totalScore || 0) / gamesPlayed) : 0;
+    const bestLevelScore = u.bestLevelScore || 0;
+    const hasAcc = (u.totalAttempts || 0) > 0;
+    const accuracy = hasAcc ? Math.round(((u.totalCorrect || 0) / u.totalAttempts) * 100) : null;
+    return { totalStars, gamesPlayed, avgScore, bestLevelScore, accuracy };
+  }
+
+  function paintRankingTable() {
+    const L = t();
+    const enriched = state.users.map(u => ({ user: u, stats: computePlayerStats(u) }));
+
+    // Ordenar según criterio activo
+    const byPoints = [...enriched].sort((a, b) => (b.user.totalScore || 0) - (a.user.totalScore || 0));
+    const sorted = [...enriched].sort((a, b) => {
+      if (state.rankingSort === "avg") {
+        return b.stats.avgScore - a.stats.avgScore || (b.user.totalScore || 0) - (a.user.totalScore || 0);
+      }
+      if (state.rankingSort === "accuracy") {
+        const aa = a.stats.accuracy === null ? -1 : a.stats.accuracy;
+        const ba = b.stats.accuracy === null ? -1 : b.stats.accuracy;
+        return ba - aa || (b.user.totalScore || 0) - (a.user.totalScore || 0);
+      }
+      return (b.user.totalScore || 0) - (a.user.totalScore || 0);
+    });
+
+    // Actualizar pills de ordenación
+    document.querySelectorAll("#ranking-sort-bar .sort-pill").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.sort === state.rankingSort);
+    });
+
+    const summaryEl = $("ranking-my-summary");
+    const podium = $("ranking-podium");
+    const tbody = $("ranking-tbody");
+
+    if (sorted.length === 0) {
+      summaryEl.hidden = true;
+      podium.innerHTML = `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px 0;">${L.rankingEmpty}</div>`;
+      tbody.innerHTML = "";
+      return;
+    }
+
+    // Resumen personal del jugador conectado
+    if (state.currentUser) {
+      const myRankIdx = byPoints.findIndex(item => item.user.username === state.currentUser.username);
+      const myItem = myRankIdx >= 0 ? byPoints[myRankIdx] : null;
+      if (myItem) {
+        summaryEl.hidden = false;
+        summaryEl.innerHTML = `
+          <div class="summary-stat-box"><span>${L.mySummaryPos}</span><strong>#${myRankIdx + 1} / ${byPoints.length}</strong></div>
+          <div class="summary-stat-box"><span>${L.mySummaryGames}</span><strong>${myItem.stats.gamesPlayed}</strong></div>
+          <div class="summary-stat-box"><span>${L.mySummaryAvg}</span><strong>${myItem.stats.avgScore} pts</strong></div>
+          <div class="summary-stat-box"><span>${L.mySummaryAcc}</span><strong>${myItem.stats.accuracy !== null ? `${myItem.stats.accuracy}%` : "—"}</strong></div>
+        `;
+      } else {
+        summaryEl.hidden = true;
+      }
+    } else {
+      summaryEl.hidden = true;
+    }
+
+    // Podio Top 3 (siempre por puntos totales, orden visual: 2º, 1º, 3º)
+    const top3 = [byPoints[1], byPoints[0], byPoints[2]].filter(Boolean);
+    podium.innerHTML = "";
+    top3.forEach(item => {
+      const rank = byPoints.indexOf(item) + 1;
+      const { user: player, stats } = item;
+      const slot = document.createElement("div");
+      slot.className = `podium-slot ${rank === 1 ? "first" : ""}`;
+      slot.innerHTML = `
+        <div>${window.SVG_GRAPHICS.medal(rank)}</div>
+        <div class="podium-avatar">${getAvatarSvg(player.avatar)}</div>
+        <div class="podium-name">${player.username}</div>
+        <div class="podium-score">${player.totalScore} pts</div>
+        <div class="muted" style="font-size:0.78rem;">⭐ ${stats.totalStars}/15 · ${L.avgShort(stats.avgScore)}</div>
+      `;
+      podium.appendChild(slot);
+    });
+
+    // Tabla detallada
+    tbody.innerHTML = sorted
+      .map(({ user: u, stats }, idx) => {
+        const isMe = state.currentUser && u.username === state.currentUser.username;
+        const accHtml =
+          stats.accuracy === null
+            ? `<span class="muted">—</span>`
+            : `<span class="acc-pill ${stats.accuracy >= 85 ? "" : stats.accuracy >= 60 ? "mid" : "low"}">${stats.accuracy}%</span>`;
+        const bestHtml = stats.bestLevelScore > 0 ? `${stats.bestLevelScore} pts` : `<span class="muted">—</span>`;
+        return `
+          <tr class="${isMe ? "me" : ""}">
+            <td>${window.SVG_GRAPHICS.medal(idx + 1)}</td>
+            <td>
+              <div class="rank-player-cell">
+                ${getAvatarSvg(u.avatar)}
+                <span>${u.username} ${isMe ? L.youTag : ""}</span>
+              </div>
+            </td>
+            <td>${L.levelWord} ${u.maxLevel || 0}/5 · ⭐ ${stats.totalStars}</td>
+            <td>${stats.gamesPlayed}</td>
+            <td>${stats.avgScore} pts</td>
+            <td>${bestHtml}</td>
+            <td>${accHtml}</td>
+            <td><strong>${u.totalScore} pts</strong></td>
+          </tr>`;
+      })
+      .join("");
+  }
+
   async function renderRankingScreen() {
     showScreen("screen-ranking");
     await loadUsers();
@@ -1387,52 +1510,7 @@
       rkH2.innerHTML = `${L.rankingTitle} <span class="mode-badge ${window.StorageService.isOnline() ? "online" : ""}" id="ranking-mode-badge">${window.StorageService.isOnline() ? L.modeOnline : L.modeLocal}</span>`;
     }
 
-    const sorted = [...state.users].sort((a, b) => b.totalScore - a.totalScore);
-
-    const podium = $("ranking-podium");
-    const tbody = $("ranking-tbody");
-
-    if (sorted.length === 0) {
-      podium.innerHTML = `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px 0;">${L.rankingEmpty}</div>`;
-      tbody.innerHTML = "";
-      return;
-    }
-
-    // Podio Top 3 (orden visual: 2º, 1º, 3º en escritorio)
-    const top3 = [sorted[1], sorted[0], sorted[2]].filter(Boolean);
-    podium.innerHTML = "";
-    top3.forEach(player => {
-      const rank = sorted.indexOf(player) + 1;
-      const slot = document.createElement("div");
-      slot.className = `podium-slot ${rank === 1 ? "first" : ""}`;
-      slot.innerHTML = `
-        <div>${window.SVG_GRAPHICS.medal(rank)}</div>
-        <div class="podium-avatar">${getAvatarSvg(player.avatar)}</div>
-        <div class="podium-name">${player.username}</div>
-        <div class="podium-score">${player.totalScore} pts</div>
-        <div class="muted" style="font-size:0.78rem;">${L.maxLevelShort(player.maxLevel || 0)}</div>
-      `;
-      podium.appendChild(slot);
-    });
-
-    // Tabla completa
-    tbody.innerHTML = sorted
-      .map((u, idx) => {
-        const isMe = state.currentUser && u.username === state.currentUser.username;
-        return `
-          <tr class="${isMe ? "me" : ""}">
-            <td>${window.SVG_GRAPHICS.medal(idx + 1)}</td>
-            <td>
-              <div class="rank-player-cell">
-                ${getAvatarSvg(u.avatar)}
-                <span>${u.username} ${isMe ? L.youTag : ""}</span>
-              </div>
-            </td>
-            <td>${L.levelWord} ${u.maxLevel || 0} / 5</td>
-            <td><strong>${u.totalScore} pts</strong></td>
-          </tr>`;
-      })
-      .join("");
+    paintRankingTable();
   }
 
   // =========================================================================
@@ -1608,6 +1686,13 @@
     $("btn-ranking-back").addEventListener("click", () => {
       window.SFX.click();
       renderMapScreen();
+    });
+    document.querySelectorAll("#ranking-sort-bar .sort-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        window.SFX.click();
+        state.rankingSort = btn.dataset.sort;
+        paintRankingTable();
+      });
     });
     $("btn-exit-level").addEventListener("click", () => {
       window.SFX.click();
